@@ -9,161 +9,188 @@
 
     <style>
         * { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; font-family: Inter, "Segoe UI", Arial, Helvetica, sans-serif; background: #f3f5f9; color: #1f2937; font-size: 14px; }
+        .container { max-width: 1360px; margin: 0 auto; }
 
-        body { margin: 0; padding: 20px; font-family: Arial, Helvetica, sans-serif; background: #f5f7fa; color: #333; }
-
-        .container { max-width: 1300px; margin: 0 auto; }
-
-        .header {
-            background: #ffffff; padding: 20px 25px; border-radius: 10px; margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-        }
-
-        .header h1 { margin: 0 0 4px 0; font-size: 22px; color: #1f2937; }
-        .header p { margin: 0; color: #6b7280; font-size: 13px; }
-
-        .header-controls { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-        .filter-group { display: flex; flex-direction: column; gap: 3px; }
-        .filter-group label { font-size: 11px; color: #6b7280; }
-        .filter-group.hidden { display: none; }
-        .filter-group select { padding: 8px 12px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; min-width: 190px; background: #ffffff; }
-
-        .multi-select { position: relative; }
-        .user-chip { padding: 8px 12px; border-radius: 6px; border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3;
-            font-size: 14px; font-weight: 600; min-width: 190px; }
-        .multi-button {
-            padding: 8px 12px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px;
-            min-width: 210px; background: #ffffff; text-align: left; cursor: pointer; color: #111827;
-        }
-        .multi-menu {
-            display: none; position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; min-width: 230px;
-            background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.12); padding: 6px 0;
-        }
-        .multi-select.open .multi-menu { display: block; }
-        .multi-option { display: flex; align-items: center; gap: 8px; padding: 7px 12px; font-size: 14px; color: #1f2937; cursor: pointer; }
-        .multi-option:hover { background: #f3f4f6; }
-        .multi-option.all { border-bottom: 1px solid #e5e7eb; font-weight: 600; }
-
-        #refreshButton { background: #2563eb; color: #ffffff; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        /* ---------- header + filters ---------- */
+        .header { background: #ffffff; border: 1px solid #e3e7ee; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+        .header-top { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+        .header h1 { margin: 0; font-size: 22px; color: #1f2937; }
+        .header p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
+        .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+        .last-updated { font-size: 12.5px; color: #6b7280; }
+        #refreshButton { background: #2563eb; color: #ffffff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
         #refreshButton:disabled { background: #9ca3af; }
+        .flabel { font-size: 12px; color: #6b7280; font-weight: 600; margin: 0 0 5px; display: block; }
+        .owner-row { margin-top: 14px; }
+        .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .pill { border: 1px solid #cfd6e2; background: #ffffff; border-radius: 20px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer; color: #1f2937; }
+        .pill:hover { border-color: #9fb0c8; }
+        .pill.on { background: #e8effc; border-color: #2563eb; color: #1e40af; font-weight: 600; }
+        #ownerFilter { display: none; }
+        .filter-grid { display: grid; grid-template-columns: 2fr 1fr 1.4fr 1fr; gap: 14px; margin-top: 14px; }
+        @media (max-width: 1000px) { .filter-grid { grid-template-columns: 1fr 1fr; } }
+        .filter-group.hidden { visibility: hidden; }
+        .filter-group select { width: 100%; height: 38px; border: 1px solid #cfd6e2; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; background: #ffffff; }
+        .multi-select { position: relative; }
+        .multi-button { width: 100%; min-height: 38px; border: 1px solid #cfd6e2; border-radius: 8px; padding: 4px 30px 4px 6px; background: #ffffff;
+            cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; text-align: left; font: inherit; font-size: 13px; color: #1f2937; position: relative; }
+        .multi-button::after { content: ""; position: absolute; right: 12px; top: 16px; border: 5px solid transparent; border-top-color: #6b7280; }
+        .multi-button .ph { color: #9ca3af; padding-left: 4px; }
+        .chip { background: #e8effc; color: #1e40af; border-radius: 6px; padding: 2px 7px; font-size: 12px; display: inline-flex; gap: 5px; align-items: center; }
+        .chip b { cursor: pointer; font-weight: 700; }
+        .multi-menu { display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50; min-width: 240px; background: #ffffff;
+            border: 1px solid #cfd6e2; border-radius: 8px; box-shadow: 0 8px 24px rgba(16,24,40,0.12); padding: 6px; max-height: 340px; overflow-y: auto; }
+        .multi-select.open .multi-menu { display: block; }
+        .multi-search { width: 100%; padding: 7px 9px; border: 1px solid #dfe4ec; border-radius: 6px; font: inherit; font-size: 13px; margin-bottom: 4px; }
+        .multi-option { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13px; color: #1f2937; cursor: pointer; }
+        .multi-option:hover { background: #f2f5fa; }
+        .multi-option.all { border-bottom: 1px solid #eef1f5; border-radius: 0; font-weight: 600; margin-bottom: 3px; }
 
-        .last-updated { font-size: 12px; color: #6b7280; padding-bottom: 9px; }
+        /* ---------- sections + cards ---------- */
+        .section { background: #ffffff; border: 1px solid #e3e7ee; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+        .section h2 { margin: 0; font-size: 17px; color: #1f2937; }
+        .section h3 { margin: 18px 0 10px 0; font-size: 15px; color: #1f2937; }
+        .sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+        .sec-head .note { color: #6b7280; font-size: 12.5px; }
+        .sec-head .right { margin-left: auto; }
+        .section-note { font-size: 12px; color: #6b7280; margin: -4px 0 12px 0; }
+        .two-col { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; }
+        @media (max-width: 1000px) { .two-col { grid-template-columns: 1fr; } }
 
-        .card-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
-        .card-row.five { grid-template-columns: repeat(5, 1fr); }
-        .card-row.focus { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-        @media (max-width: 1250px) { .card-row.focus { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-        .card { background: #ffffff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center; }
-        .card-title { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
-        .card-value { font-size: 26px; font-weight: bold; color: #111827; }
-        .card-value.target { color: #7c3aed; }
-        .card-value.achieved { color: #059669; }
-        .card-value.pending { color: #d97706; }
+        .card-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .card-row.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        @media (max-width: 1000px) { .card-row, .card-row.five { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .card { border: 1px solid #e3e7ee; border-radius: 10px; padding: 13px 15px; background: #ffffff; text-align: left; }
+        .card.warnbox { border-color: #f4d9a4; background: #fffcf5; }
+        .card-title { font-size: 12.5px; color: #6b7280; display: flex; justify-content: space-between; gap: 6px; }
+        .card-value { font-size: 26px; font-weight: 700; color: #111827; margin: 4px 0 2px; letter-spacing: -0.3px; display: inline-block; }
+        .card-value.target { color: #6d28d9; }
+        .card-value.achieved { color: #0f8a5f; }
+        .card-value.pending { color: #b45309; }
+        .card-value.bad { color: #c0392b; }
         .card-value.waiting { color: #9ca3af; font-size: 18px; }
-        .card-sub { font-size: 12px; color: #6b7280; margin-top: 6px; min-height: 15px; }
+        .card-sub { font-size: 12px; color: #6b7280; min-height: 15px; line-height: 1.45; }
         .card-sub strong { color: #374151; }
+        .info { display: inline-flex; width: 15px; height: 15px; border-radius: 50%; border: 1px solid #c5cdd9; color: #6b7280; font-size: 10px;
+            align-items: center; justify-content: center; cursor: help; font-weight: 700; flex: none; }
+        .bar { height: 7px; background: #edf0f5; border-radius: 4px; position: relative; margin-top: 8px; }
+        .bar i { display: block; height: 100%; border-radius: 4px; }
+        .bar .pace { position: absolute; top: -4px; width: 2px; height: 15px; background: #1f2937; }
+        .tagw { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+        .tagw.good { background: #e7f6ef; color: #0f8a5f; } .tagw.warn { background: #fff6e5; color: #b45309; }
+        .tagw.bad { background: #fdecea; color: #c0392b; } .tagw.neutral { background: #eef1f5; color: #6b7280; }
 
-        .section { background: #ffffff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
-        .section h2 { margin: 0 0 15px 0; font-size: 17px; color: #1f2937; }
-        .section h3 { margin: 22px 0 10px 0; font-size: 15px; color: #1f2937; }
-        .section h3:first-of-type { margin-top: 0; }
-        .section-note { font-size: 12px; color: #6b7280; margin: -8px 0 12px 0; }
+        .alert { border: 1px solid #f4d9a4; background: #fff6e5; color: #7a4b06; border-radius: 10px; padding: 11px 14px; font-size: 13px;
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+        .alert b { color: #6a3d00; }
+        .alert button, .btn-light { border: 1px solid #cfd6e2; background: #ffffff; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 12.5px; cursor: pointer; color: #1f2937; }
+        .alert button { margin-left: auto; }
 
+        /* ---------- tables: rounded, light lines ---------- */
         .table-scroll { overflow-x: auto; }
-        table { border-collapse: collapse; width: 100%; }
-        th, td { border: 1px solid #d0d7de; padding: 8px 10px; text-align: center; font-size: 13px; }
-        th { background: #1f4e78; color: #ffffff; }
-        th.current-q { background: #15406a; box-shadow: inset 0 -3px 0 #f0b429; }
-        td.row-label { text-align: left; font-weight: 600; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #d9dfe8; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 9px 10px; text-align: center; font-size: 13px; border-right: 1px solid #e4e8ef; border-bottom: 1px solid #e4e8ef; }
+        th { background: #1d4f7a; color: #ffffff; font-weight: 600; font-size: 12.5px; border-right-color: #2d628f; border-bottom: none; }
+        th:last-child, td:last-child { border-right: none; }
+        tbody tr:last-child td { border-bottom: none; }
+        th.current-q { background: #163d5f; box-shadow: inset 0 -3px 0 #f0b429; }
+        td.row-label { text-align: left; font-weight: 600; white-space: nowrap; }
         td.row-label .sub { display: block; font-weight: 400; font-size: 11px; color: #6b7280; }
-        tr.grand-total { background: #d9eaf7; font-weight: 700; }
-        tbody tr:nth-child(even) { background: #f7f9fb; }
-
+        tr.grand-total td { background: #eaf1f9; font-weight: 700; }
+        tbody tr:hover td { background: #fafbfd; }
+        tr.cur-row td, td.cur { background: #f5f8ff; }
         tr.sub-row td { background: #fbfcfe; font-size: 12px; }
         tr.sub-row td.row-label { font-weight: 400; padding-left: 28px; color: #374151; }
+        tr.nodate-row td { background: #fffaf0; color: #7a4b06; }
+        td.zero-cell, .zero-txt { color: #c3c9d3; }
+        td.hot { color: #c0392b; font-weight: 700; }
 
-        .expand-btn {
-            border: 1px solid #c7d2df; background: #ffffff; color: #1f4e78; border-radius: 4px;
-            font-size: 11px; padding: 1px 6px; margin-left: 8px; cursor: pointer;
-        }
+        th .expand-btn { background: rgba(255,255,255,0.15); color: #ffffff; border-color: rgba(255,255,255,0.45); font-weight: 400; }
+        .expand-btn { border: 1px solid #c7d2df; background: #ffffff; color: #1d4f7a; border-radius: 6px; font-size: 11.5px; padding: 2px 8px; margin-left: 8px; cursor: pointer; }
 
         .loading { padding: 30px; text-align: center; color: #6b7280; }
-        .error { padding: 15px; background: #fee2e2; border: 1px solid #fecaca; border-radius: 6px; color: #991b1b; font-size: 14px; }
+        .error { padding: 15px; background: #fee2e2; border: 1px solid #fecaca; border-radius: 8px; color: #991b1b; font-size: 14px; }
 
-        .card-value.clickable, td.clickable, .funnel-row.clickable { cursor: pointer; }
-        .card-value.clickable, td.clickable .big, td.clickable.plain { text-decoration: underline; text-decoration-style: dotted; text-decoration-color: #93c5fd; }
-        .card-value.clickable:hover, td.clickable:hover { opacity: 0.75; }
+        .card-value.clickable, td.clickable, .funnel-row.clickable, .clickable { cursor: pointer; }
+        .card-value.clickable, td.clickable .big, td.clickable.plain, span.clickable { text-decoration: underline; text-decoration-style: dotted; text-decoration-color: #8aa4c8; text-underline-offset: 3px; }
+        .card-value.clickable:hover, td.clickable:hover, span.clickable:hover { opacity: 0.75; }
 
-        /* The widget iframe can be taller than the screen, so the popup opens where you clicked */
-        .modal-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.35); z-index: 100; }
+        /* ---------- popup ---------- */
+        .modal-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; background: rgba(15,23,42,0.45); z-index: 100; }
         .modal-overlay.open { display: block; }
-        .modal-box { position: absolute; left: 50%; transform: translateX(-50%); background: #ffffff; border-radius: 10px;
-            max-width: 520px; width: 92%; max-height: 560px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
-        .modal-box.wide { max-width: 1240px; width: 97%; max-height: 640px; }
+        .modal-box { position: absolute; left: 50%; transform: translateX(-50%); background: #ffffff; border-radius: 12px;
+            max-width: 520px; width: 92%; max-height: 600px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+        .modal-box.wide { max-width: 1240px; width: 97%; max-height: 660px; }
         .modal-summary { font-size: 12px; color: #374151; margin-bottom: 8px; line-height: 1.5; }
         .modal-summary strong { color: #111827; }
+        .modal-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
+        .modal-tools input { padding: 7px 10px; border: 1px solid #cfd6e2; border-radius: 8px; font: inherit; font-size: 13px; width: 260px; }
+        .modal-tools .count { font-size: 12px; color: #6b7280; }
+        .modal-tools .btn-light { margin-left: auto; }
         .detail-table th, .detail-table td { font-size: 12px; padding: 6px 8px; white-space: nowrap; }
         .detail-table th { position: sticky; top: 0; z-index: 1; }
+        .detail-table { border-radius: 8px; overflow: visible; }
         .detail-table td.left { text-align: left; }
         .detail-table td.logic { background: #fff7e6; font-weight: 600; }
         .detail-table th.logic { background: #b45309; }
-        .modal-header { padding: 16px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header { padding: 14px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
         .modal-header h3 { margin: 0; font-size: 16px; color: #1f2937; }
-        .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #6b7280; line-height: 1; }
+        .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: #6b7280; line-height: 1; }
         .modal-body { padding: 12px 20px; overflow-y: auto; }
         .modal-body ul { margin: 0; padding-left: 20px; }
         .modal-body li { padding: 4px 0; font-size: 13px; color: #374151; }
         .modal-empty { color: #6b7280; font-size: 13px; padding: 10px 0; }
         .modal-count { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
 
-        .eb-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .eb-tile { border: 1px solid #dbe3ec; border-left: 5px solid #1f4e78; border-radius: 7px; padding: 10px 14px; background: #f8fafc; }
-        .eb-tile .label { display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px; }
-        .eb-tile .value { display: block; font-size: 20px; font-weight: 700; color: #111827; }
-        .eb-tile .sub { display: block; font-size: 11px; color: #6b7280; margin-top: 2px; }
-
+        /* ---------- quarter x plan ---------- */
         .eb-table th { white-space: nowrap; }
-        .plan-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; border: 1px solid rgba(255,255,255,0.7); }
-
-        .amount-cell .big { font-size: 15px; font-weight: 700; display: block; color: #1f2937; }
-        .amount-cell .small { font-size: 11px; color: #6b7280; }
-        .amount-cell.zero .big { color: #b6bec9; font-weight: 400; }
-        .amount-cell.total-col { background: #eef6ff; }
+        .plan-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(255,255,255,0.7); }
+        .amount-cell .big { font-size: 14px; font-weight: 700; display: block; color: #1f2937; }
+        .amount-cell .small, .small { font-size: 11px; color: #6b7280; display: block; }
+        .amount-cell.zero .big { color: #c3c9d3; font-weight: 400; }
+        .amount-cell.total-col { background: #f4f8fe; }
         .amount-cell.total-col .big { color: #1457b8; }
-
-        .mix-col { min-width: 160px; }
-        .mix-bar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; background: #eef1f5; }
+        .mix-col { min-width: 140px; }
+        .mix-bar { display: flex; height: 9px; border-radius: 5px; overflow: hidden; background: #eef1f5; }
         .mix-bar span { display: block; height: 100%; }
 
         .pct { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 700; }
-        .pct.good { background: #d1fae5; color: #065f46; }
-        .pct.ok { background: #fef3c7; color: #92400e; }
-        .pct.low { background: #fee2e2; color: #991b1b; }
+        .pct.good { background: #e7f6ef; color: #0f8a5f; }
+        .pct.ok { background: #fff6e5; color: #b45309; }
+        .pct.low { background: #fdecea; color: #c0392b; }
         .pct.none { background: #eef1f5; color: #6b7280; font-weight: 400; }
-
-        .team-table td.q-cell .big { display: block; font-size: 14px; font-weight: 700; color: #1f2937; }
-        .team-table td.q-cell .small { display: block; font-size: 11px; color: #6b7280; }
+        .team-table td.q-cell .big { font-size: 13.5px; font-weight: 700; color: #1f2937; }
+        .team-table td { white-space: nowrap; }
+        .team-table td.q-cell .small { display: block; }
+        .team-table td.q-cell .tagw { margin-bottom: 2px; }
+        .team-table .prog { min-width: 160px; }
 
         .data-source { margin-top: 10px; font-size: 12px; color: #6b7280; line-height: 1.5; }
-        .warn-note { margin-top: 10px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; color: #92400e; font-size: 13px; }
+        .warn-note { margin-top: 10px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 13px; }
         .warn-note code { background: #fef3c7; padding: 1px 4px; border-radius: 3px; }
+        details.about { font-size: 12.5px; color: #6b7280; margin-top: 12px; }
+        details.about summary { cursor: pointer; color: #2563eb; font-weight: 600; }
+        ul.fix-list { margin: 0; padding-left: 18px; font-size: 13px; }
+        ul.fix-list li { margin: 4px 0; }
 
-        .funnel { display: flex; flex-direction: column; gap: 6px; }
-        .funnel-row { display: grid; grid-template-columns: 230px 1fr 140px; align-items: center; gap: 12px; padding: 4px 6px; border-radius: 6px; }
+        /* ---------- stage chart ---------- */
+        .funnel { display: flex; flex-direction: column; gap: 4px; }
+        .funnel-row { display: grid; grid-template-columns: 200px 1fr 110px; align-items: center; gap: 12px; padding: 4px 6px; border-radius: 6px; }
         .funnel-row:hover { background: #f3f4f6; }
-        .funnel-stage { font-size: 13px; font-weight: 600; color: #1f2937; }
-        .funnel-stage .sub { display: block; font-size: 11px; font-weight: 400; color: #6b7280; }
-        .funnel-track { display: flex; justify-content: center; }
-        .funnel-bar { height: 26px; border-radius: 4px; min-width: 6px; }
+        .funnel-stage { font-size: 13px; color: #1f2937; }
+        .funnel-stage .sub { display: block; font-size: 11px; color: #6b7280; }
+        .funnel-track { display: flex; justify-content: flex-start; }
+        .funnel-bar { height: 22px; border-radius: 5px; min-width: 3px; }
         .funnel-value { text-align: right; }
-        .funnel-value .big { display: block; font-size: 14px; font-weight: 700; color: #1f2937; }
+        .funnel-value .big { display: block; font-size: 13.5px; font-weight: 700; color: #1f2937; }
         .funnel-value .small { font-size: 11px; color: #6b7280; }
-        .funnel-total { margin-top: 8px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 13px; color: #374151; text-align: right; }
+        .funnel-total { margin-top: 6px; padding: 8px 6px 0; border-top: 1px solid #e5e7eb; font-size: 13px; color: #374151; display: grid; grid-template-columns: 200px 1fr 110px; gap: 12px; }
+        .funnel-total .v { text-align: right; font-weight: 700; }
+        .closed-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
 
         @media (max-width: 900px) {
-            .card-row, .card-row.five { grid-template-columns: repeat(2, 1fr); }
-            .funnel-row { grid-template-columns: 140px 1fr 100px; }
+            .funnel-row, .funnel-total { grid-template-columns: 130px 1fr 90px; }
             .mix-col { display: none; }
         }
     </style>
@@ -174,28 +201,51 @@
 <div class="container">
 
     <div class="header">
-        <div>
-            <h1>My Dashboard</h1>
-            <p>Your target, activity and pipeline (Deal Type: New)</p>
-        </div>
-        <div class="header-controls">
-            <div class="filter-group">
-                <label>Showing data for</label>
-                <div id="currentUserLabel" class="user-chip">Identifying you...</div>
+        <div class="header-top">
+            <div>
+                <h1>My Dashboard</h1>
+                <p>Your target, activity and pipeline &middot; FY 2026-27 &middot; Deal Type: New &middot; amounts in lakh (L)</p>
             </div>
+            <div class="header-right">
+                <span class="last-updated" id="lastUpdated">Updated: -</span>
+                <button id="refreshButton" onclick="loadReport()">Refresh</button>
+            </div>
+        </div>
+
+        <div class="owner-row">
+            <span class="flabel">Showing data for</span>
+            <div class="pills"><span class="pill on" id="currentUserLabel" style="cursor:default;">Identifying you...</span></div>
+            <div id="ownerPills" style="display:none;"></div>
+            <select id="ownerFilter" onchange="onOwnerChange()">
+                <option value="All Owners">All Owners</option>
+            </select>
+        </div>
+
+        <div class="filter-grid">
             <div class="filter-group hidden" id="gistFilterGroup">
-                <label>Gist account owner (select one or more)</label>
+                <span class="flabel">Gist account owner</span>
                 <div class="multi-select" id="gistMulti">
-                    <button type="button" class="multi-button" id="gistMultiButton" onclick="toggleGistMenu(event)">All Gist Account Owners &#9662;</button>
+                    <div class="multi-button" id="gistMultiButton" onclick="toggleGistMenu(event)"><span class="ph">All Gist account owners</span></div>
                     <div class="multi-menu" id="gistMultiMenu"></div>
                 </div>
             </div>
             <div class="filter-group">
-                <label for="quarterFilter">Quarter</label>
+                <label class="flabel" for="regionFilter">Region</label>
+                <select id="regionFilter" onchange="onRegionChange()">
+                    <option value="__all_regions__">All regions</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="flabel">Deal product</span>
+                <div class="multi-select" id="productMulti">
+                    <div class="multi-button" id="productMultiButton" onclick="toggleProductMenu(event)"><span class="ph">All products</span></div>
+                    <div class="multi-menu" id="productMultiMenu"></div>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label class="flabel" for="quarterFilter">Period</label>
                 <select id="quarterFilter" onchange="renderAll()"></select>
             </div>
-            <button id="refreshButton" onclick="loadReport()">Refresh</button>
-            <div class="last-updated" id="lastUpdated">Last Updated: -</div>
         </div>
     </div>
 
@@ -204,10 +254,16 @@
     </div>
 
     <div class="section">
-        <h2 id="aorTitle">Account Owner Summary (FY 2026-27)</h2>
+        <div class="sec-head"><h2 id="aorTitle">Account Owner Summary (FY 2026-27)</h2></div>
         <div id="accountOwnerSummarySection">
             <div class="loading">Loading account owner summary...</div>
         </div>
+    </div>
+
+    <div class="section" id="dataNotesSection">
+        <div class="sec-head"><h2>Data to fix in Zoho</h2><span class="note">These make the numbers less accurate</span></div>
+        <div id="dataFixWrap"><div class="loading">Checking data...</div></div>
+        <details class="about"><summary>About this data (rules and fields used)</summary><div id="aboutWrap"></div></details>
     </div>
 
 </div>
@@ -228,7 +284,7 @@
    ========================================================= */
 
 /* Financial year: 1 April FY_START_YEAR to 31 March FY_START_YEAR + 1 */
-var WIDGET_VERSION = "v9 - USD accounts converted, Quarter x Plan = open deals";
+var WIDGET_VERSION = "My Dashboard v10 - same rules as Management Dashboard v18, fixed to the logged-in user";
 
 var FY_START_YEAR = 2026;
 var FY_FILTER = FY_START_YEAR + "-" + (FY_START_YEAR + 1);   // Deal Year (Year2) value
@@ -245,6 +301,10 @@ var FY_FILTER = FY_START_YEAR + "-" + (FY_START_YEAR + 1);   // Deal Year (Year2
 
 /* Only deals with one of these Deal Type values are used anywhere on the dashboard */
 var DEAL_TYPE_VALUES = ["New", "New Business"];
+
+/* Renewal deals are never counted, even if their Deal Type says New.
+ * A deal is a renewal when its Deal Type, Deal Name or Stage contains this word. */
+var RENEWAL_PATTERN = /renew/i;
 
 /*
  * Field API names. Leave "" to auto-detect. If the grey note under the
@@ -275,7 +335,7 @@ var AMOUNT_UNIT = "auto";      // "rupees", "lakh" or "auto"
 
 /* International accounts (Accounts > Billing Region) hold their deal amounts in USD */
 var INTERNATIONAL_REGION_VALUES = ["international"];
-var USD_TO_INR = 88;           // update when the rate changes
+var USD_TO_INR = 95;           // update when the rate changes
 var ACCOUNT_REGION_FIELD = "";  // "" = auto-detect the "Billing Region" field
 
 /* Closed Won and Closed Lost deals are left out of Quarter x Plan expected business */
@@ -287,7 +347,7 @@ var PIPELINE_OPEN_STAGES_ONLY = true;
 var PIPELINE_REQUIRE_SAME_OWNER = true;   // Current Pipeline card: deal owner must own the account
 var EXCLUDE_LOST_FROM_EXPECTED = true;    // Closed Lost isn't counted as expected business
 
-/* The dashboard only covers these account owners ("All Owners" = all of them) */
+/* The sales team: the account owners this dashboard was built around */
 /* ---- Focused accounts ----
  * Focused accounts = unique accounts of two sets:
  *   Set A: every account whose Bucket Type starts with 1, 2 or 3 (not 4, not blank)
@@ -306,13 +366,22 @@ var TOUCHED_WINDOW_DAYS = 45;
 var DEMO_MODULE = "";
 var DEMO_FIELDS = { account: "", date: "" };
 
-var ALLOWED_ACCOUNT_OWNERS = ["Anurag Mishra", "Tejal Pandya", "Ashish Kumar", "GIST HQ"];
+var ALLOWED_ACCOUNT_OWNERS = ["Anurag Mishra", "Tejal Pandya", "GIST HQ", "Ashish Kumar"];
 
 /*
  * Accounts are counted (Total / Touched / Untouched, bucket table, summary)
  * only if they have at least one deal with Deal Type New (any Product).
+ * true  = that New deal must have Deal Year FY_FILTER, so accounts whose deal this year is only a renewal are left out
+ * false = a New deal of any year is enough (old rule)
  */
+var ACCOUNT_SCOPE_FY_ONLY = true;
 var GIST_HQ_OWNER_NAME = "GIST HQ";
+
+/* Gist Account Owner filter (shown for GIST HQ): these names + "Others" (every other / blank value).
+   Matching ignores case, spaces and dots. */
+var GIST_OWNER_OPTIONS = ["Abhishek Narayan Singh", "Girish Kulkarni", "Karthikeyan K", "Mohd Suhail",
+    "Prasad Gawande", "Ruchi Shah", "Sharansh Gond", "Vivekananda R"];
+var GIST_OTHERS_LABEL = "Others";
 
 /* ---- Stages ---- */
 
@@ -353,8 +422,19 @@ var SALES_TEAM_TARGETS = [
     { team: "Sharansh Gond",          gist: ["Sharansh"],                  fy: 25, q: [4, 7, 7, 7],         monthTarget: 2.3 },
     { team: "Anurag",                 owners: ["Anurag Mishra"],           fy: 45, q: [2, 10.5, 13, 19.5],  monthTarget: 2.5 },
     { team: "Tejal",                  owners: ["Tejal Pandya"],            fy: 30, q: [2.5, 7, 9, 11.5],    monthTarget: 1.75 },
-    { team: "Ashish",                 owners: ["Ashish Kumar"],            fy: 25, q: [2.5, 4.5, 7.5, 10.5], monthTarget: 1.5 }
+    { team: "Ashish",                 owners: ["Ashish Kumar"],            fy: 25, q: [2.5, 4.5, 7.5, 10.5], monthTarget: 1.5 },
+
+    /* New business target for international accounts (Billing Region = International).
+       Only counted in the "Overall" view. Quarters are a proportional split of 160 - set your own. */
+    { team: "International",          international: true,                 fy: 160, q: [9.6, 32, 51.2, 67.2], monthTarget: 0 }
 ];
+
+/* The two extra entries in the owner filter */
+var OVERALL_LABEL = "Company Total";
+var INTERNATIONAL_LABEL = "International";   // accounts with Billing Region = International (any owner)
+var OTHERS_LABEL = "Others";                 // owners outside the sales team, international accounts left out
+var ALL_OWNERS_VALUE = "All Owners";                       // kept as the stored value
+var ALL_OWNERS_LABEL = "Sales team (" + ALLOWED_ACCOUNT_OWNERS.length + " owners)";
 
 var PLAN_COLORS = { "Plan A": "#d64550", "Plan B": "#f0b429", "Plan C": "#e8919c", "No Plan": "#9ca3af" };
 var EXTRA_PLAN_COLORS = ["#0ea5e9", "#8b5cf6", "#10b981", "#f97316", "#6b7280"];
@@ -377,6 +457,30 @@ var QUARTER_INFO = {
     Q4: { range: "1 Jan - 31 Mar " + (FY_START_YEAR + 1) }
 };
 
+var MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/* Month keys ("2026-04") of each FY quarter */
+function monthsOfQuarter(q) {
+    var start = { Q1: 3, Q2: 6, Q3: 9, Q4: 12 }[q];
+    var keys = [];
+    for (var i = 0; i < 3; i++) {
+        var d = new Date(FY_START_YEAR, start + i, 1);
+        keys.push(d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2));
+    }
+    return keys;
+}
+
+function monthLabel(key) {
+    var p = String(key).split("-");
+    return MONTH_NAMES[Number(p[1]) - 1] + " " + p[0];
+}
+
+function monthRangeLabel(key) {
+    var p = String(key).split("-");
+    var last = new Date(Number(p[0]), Number(p[1]), 0).getDate();
+    return "1 - " + last + " " + MONTH_NAMES[Number(p[1]) - 1] + " " + p[0];
+}
+
 var ALL_QUARTERS = "All Quarters";
 var GIST_NOT_ASSIGNED = "(Not assigned)";
 var CARD_CATEGORIES = ["achieved", "payment_received", "payment_pending", "current_pipeline"];
@@ -391,13 +495,22 @@ var CLOSED_LOST_KEYS = STAGE_GROUPS.filter(function(g) { return g.name === "Clos
 var PAYMENT_RECEIVED_KEYS = PAYMENT_RECEIVED_STAGES.map(normStage);
 var PAYMENT_PENDING_KEYS = PAYMENT_PENDING_STAGES.map(normStage);
 
-var selectedOwnerName = "All Owners";
+var selectedOwnerName = OVERALL_LABEL;
 
 /* Logged-in user and what they are allowed to see (set once at load) */
 var currentUser = null;      // { id, name }
-var personalScope = null;    // { ownerNames: [...], gist: [...], label }
+var personalScope = null;    // { ownerName, gist: [...], mode: "owner" | "gist", label }
 var selectedGistNames = [];    // empty = all Gist Account Owners
 var renderToken = 0;
+
+/* Region filter: one region at a time, read from the account's Billing Region */
+var ALL_REGIONS = "__all_regions__";
+var selectedRegion = ALL_REGIONS;
+
+/* Product filter: everything counts until a product is ticked off, so a product
+   added in CRM later is included without anyone editing this widget. */
+var NO_PRODUCT_LABEL = "(No product)";
+var removedProducts = [];
 
 var liveDataPromise = null;
 var liveResolved = null;
@@ -407,6 +520,12 @@ var paymentAmountUnitInUse = "rupees";
 var callsCache = {};
 var aorLive = null;
 var aorGistExpanded = false;
+var ebMonthsExpanded = false;
+var aboutNotes = {};
+var dataFix = {};
+var lastBucketSummary = null;
+var showNoBucket = false;
+var ebLastArgs = null;
 
 populateQuarterFilter();
 
@@ -428,59 +547,107 @@ function normStage(stage) {
 
 function populateQuarterFilter() {
     var select = document.getElementById("quarterFilter");
-    var html = '<option value="' + ALL_QUARTERS + '">All Quarters (1 Apr ' + FY_START_YEAR +
-        ' - 31 Mar ' + (FY_START_YEAR + 1) + ')</option>';
+    var nowQ = currentFyQuarter();
+    var html = '<option value="' + ALL_QUARTERS + '">Full year (' + FY_LONG_LABEL + ')</option>';
     QUARTERS.forEach(function(q) {
-        html += '<option value="' + q + '">' + q + ' (' + QUARTER_INFO[q].range + ')</option>';
+        html += '<option value="' + q + '">' + q + ' (' + QUARTER_INFO[q].range + ')' + (q === nowQ ? ' \u00b7 current' : '') + '</option>';
     });
     select.innerHTML = html;
 }
 
 
 function populateOwnerFilter() {
-    document.getElementById("currentUserLabel").innerText = personalScope ? personalScope.label :
-        (currentUser ? currentUser.name : "Identifying you...");
+
+    var chip = document.getElementById("currentUserLabel");
+    if (chip) chip.innerText = personalScope ? personalScope.label : (currentUser ? currentUser.name : "Identifying you...");
+
+    var select = document.getElementById("ownerFilter");
+    if (personalScope) {
+        select.innerHTML = '<option value="' + escapeHtml(personalScope.ownerName) + '">' + escapeHtml(personalScope.ownerName) + '</option>';
+        select.value = personalScope.ownerName;
+        selectedOwnerName = personalScope.ownerName;
+        return;
+    }
+    // Company Total, the sales team owners, International, Others
+    var html = '<option value="' + OVERALL_LABEL + '">' + OVERALL_LABEL + '</option>';
+
+    ALLOWED_ACCOUNT_OWNERS.forEach(function(name) {
+        html += '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
+    });
+
+    html += '<option value="' + INTERNATIONAL_LABEL + '">' + INTERNATIONAL_LABEL + '</option>' +
+        '<option value="' + OTHERS_LABEL + '">' + OTHERS_LABEL + '</option>';
+
+    select.innerHTML = html;
+    select.value = selectedOwnerName;
+    if (select.value !== selectedOwnerName) { selectedOwnerName = OVERALL_LABEL; select.value = OVERALL_LABEL; }
+    renderOwnerPills();
 }
 
 
-/* Fixed to the logged-in user; there is no owner dropdown in this version */
+/* One button per owner choice; the hidden select keeps the value */
+function renderOwnerPills() {
+    var wrap = document.getElementById("ownerPills");
+    if (!wrap) return;
+    var select = document.getElementById("ownerFilter");
+    var html = "";
+    Array.prototype.forEach.call(select.options, function(o) {
+        html += '<button type="button" class="pill' + (o.value === selectedOwnerName ? ' on' : '') + '" data-v="' +
+            escapeHtml(o.value) + '">' + escapeHtml(o.text) + '</button>';
+    });
+    wrap.innerHTML = html;
+    wrap.querySelectorAll(".pill").forEach(function(b) {
+        b.onclick = function() {
+            if (b.getAttribute("data-v") === selectedOwnerName) return;
+            select.value = b.getAttribute("data-v");
+            onOwnerChange();
+        };
+    });
+}
+
+
+function onOwnerChange() {
+    selectedOwnerName = document.getElementById("ownerFilter").value || OVERALL_LABEL;
+    if (!isGistHqName(selectedOwnerName)) selectedGistNames = [];
+    renderOwnerPills();
+    renderAll();
+}
+
+
+/* "list" = named owners, "all" = every owner in CRM, "others" = everyone outside the owner list,
+   "international" = every owner, only accounts with Billing Region = International */
+function ownerScopeMode() {
+    if (selectedOwnerName === OVERALL_LABEL) return "all";
+    if (selectedOwnerName === OTHERS_LABEL) return "others";
+    if (selectedOwnerName === INTERNATIONAL_LABEL) return "international";
+    return "list";
+}
+
+
+/* Account rule of the owner filter: International keeps only international accounts,
+   Others leaves them out (they have their own option). Other choices keep every account. */
+function accountMatchesOwnerScope(account) {
+    var mode = ownerScopeMode();
+    if (mode === "international") return !!account && !!account.isInternational;
+    if (mode === "others") return !account || !account.isInternational;
+    return true;
+}
+
+
 function effectiveOwnerNames() {
-    return personalScope ? personalScope.ownerNames.slice() : [];
+    if (ownerScopeMode() !== "list") return [];        // resolved from CRM once the data is loaded
+    return selectedOwnerName === ALL_OWNERS_VALUE ? ALLOWED_ACCOUNT_OWNERS.slice() : [selectedOwnerName];
+}
+
+
+function isAllowedOwnerName(name) {
+    var lower = String(name || "").trim().toLowerCase();
+    return ALLOWED_ACCOUNT_OWNERS.some(function(n) { return n.trim().toLowerCase() === lower; });
 }
 
 
 function ownersLabel() {
-    return personalScope ? personalScope.label : "";
-}
-
-
-function getCurrentUserSafe() {
-    return ZOHO.CRM.CONFIG.getCurrentUser().then(function(data) {
-        var u = (data && data.users && data.users[0]) || {};
-        var name = u.full_name || [u.first_name, u.last_name].filter(Boolean).join(" ") || u.name || "";
-        if (!u.id || !name) throw new Error("Could not identify the logged-in user.");
-        return { id: String(u.id), name: name.trim() };
-    });
-}
-
-
-/*
- * Account owner  -> sees their own accounts and deals.
- * Gist Account Owner (name appears as a Gist Account Owner on GIST HQ accounts and the
- * user owns no accounts) -> sees GIST HQ accounts where they are the Gist Account Owner.
- */
-function resolvePersonalScope(live) {
-    var lower = currentUser.name.toLowerCase();
-    var ownsAccounts = !!live.ownerIdByName[lower];
-    var gistMatch = live.gistValues.filter(function(v) {
-        return v !== GIST_NOT_ASSIGNED && v.trim().toLowerCase() === lower;
-    });
-
-    if (!ownsAccounts && gistMatch.length) {
-        return { ownerNames: [GIST_HQ_OWNER_NAME], gist: gistMatch, mode: "gist",
-                 label: currentUser.name + " (Gist Account Owner)" };
-    }
-    return { ownerNames: [currentUser.name], gist: [], mode: "owner", label: currentUser.name };
+    return selectedOwnerName;
 }
 
 
@@ -490,7 +657,7 @@ function isGistHqName(name) {
 
 
 function gistFilterVisible() {
-    return false;   // Gist selection is fixed by the logged-in user in this version
+    return false;   // the Gist selection is fixed by the logged-in user
 }
 
 
@@ -509,42 +676,224 @@ function populateGistOwnerFilter() {
 
     group.classList.toggle("hidden", !showGist);
 
-    var values = liveResolved ? liveResolved.gistValues : [];
+    var values = gistFilterOptions();
+    selectedGistNames = selectedGistNames.filter(function(n) { return values.indexOf(n) !== -1; });
 
-    // Drop selections that no longer exist
-    if (liveResolved) selectedGistNames = selectedGistNames.filter(function(n) { return values.indexOf(n) !== -1; });
+    // CRM values that land in "Others" (shown on hover)
+    var otherValues = liveResolved ? liveResolved.gistValues.filter(function(n) {
+        return n !== GIST_NOT_ASSIGNED && !isListedGistName(n);
+    }) : [];
+    var othersTitle = "Every other Gist Account Owner, and accounts with none" +
+        (otherValues.length ? ": " + otherValues.join(", ") : "");
 
-    var html = '<label class="multi-option all"><input type="checkbox" value="__all__" onchange="onGistCheckbox(this)"' +
-        (selectedGistNames.length === 0 ? ' checked' : '') + '> All Gist Account Owners</label>';
-
-    if (!liveResolved) html += '<div class="multi-option">Loading names...</div>';
-    else if (values.length === 0) html += '<div class="multi-option">No Gist Account Owner values found</div>';
+    var html = '<input class="multi-search" placeholder="Search" oninput="filterMultiMenu(this)" onclick="event.stopPropagation()">' +
+        '<label class="multi-option all"><input type="checkbox" value="__all__" onchange="onGistCheckbox(this)"' +
+        (selectedGistNames.length === 0 ? ' checked' : '') + '> All Gist account owners</label>';
 
     values.forEach(function(name, i) {
-        html += '<label class="multi-option"><input type="checkbox" data-index="' + i + '" onchange="onGistCheckbox(this)"' +
-            (selectedGistNames.indexOf(name) !== -1 ? ' checked' : '') + '> ' + escapeHtml(name) + '</label>';
+        var isOthers = name === GIST_OTHERS_LABEL;
+        html += '<label class="multi-option"' + (isOthers ? ' title="' + escapeHtml(othersTitle) + '"' : '') +
+            '><input type="checkbox" data-index="' + i + '" onchange="onGistCheckbox(this)"' +
+            (selectedGistNames.indexOf(name) !== -1 ? ' checked' : '') + '> ' + escapeHtml(name) +
+            (isOthers ? ' <span style="color:#6b7280;">(rest all)</span>' : '') + '</label>';
     });
 
     menu.innerHTML = html;
-    document.getElementById("gistMultiButton").innerHTML = escapeHtml(gistSelectionLabel(selectedGistNames)) + ' &#9662;';
+    document.getElementById("gistMultiButton").innerHTML = selectedGistNames.length
+        ? selectedGistNames.map(function(n) {
+            return '<span class="chip">' + escapeHtml(n) + '<b onclick="removeGistChip(event, ' + values.indexOf(n) + ')" title="Remove">&times;</b></span>';
+          }).join("")
+        : '<span class="ph">All Gist account owners</span>';
+}
+
+
+function removeGistChip(event, index) {
+    if (event) event.stopPropagation();
+    var name = gistFilterOptions()[index];
+    selectedGistNames = selectedGistNames.filter(function(n) { return n !== name; });
+    renderAll();
+}
+
+
+/* Search box inside a filter menu: hides options that don't match */
+function filterMultiMenu(input) {
+    var q = String(input.value || "").toLowerCase();
+    input.parentNode.querySelectorAll(".multi-option").forEach(function(opt) {
+        if (opt.classList.contains("all")) return;
+        opt.style.display = opt.textContent.toLowerCase().indexOf(q) === -1 ? "none" : "";
+    });
 }
 
 
 function toggleGistMenu(event) {
     if (event) event.stopPropagation();
-    document.getElementById("gistMulti").classList.toggle("open");
+    var box = document.getElementById("gistMulti");
+    box.classList.toggle("open");
+    var search = box.querySelector(".multi-search");
+    if (search && box.classList.contains("open")) search.focus();
 }
 
 
 document.addEventListener("click", function(event) {
-    var box = document.getElementById("gistMulti");
-    if (box && !box.contains(event.target)) box.classList.remove("open");
+    ["gistMulti", "productMulti"].forEach(function(id) {
+        var box = document.getElementById(id);
+        if (box && !box.contains(event.target)) box.classList.remove("open");
+    });
 });
+
+
+/* ---------------- Region ---------------- */
+
+function populateRegionFilter() {
+
+    var select = document.getElementById("regionFilter");
+    var values = liveResolved ? liveResolved.regionValues : [];
+
+    var html = '<option value="' + ALL_REGIONS + '">All regions</option>';
+    values.forEach(function(name) {
+        html += '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
+    });
+    select.innerHTML = html;
+
+    // A region that no longer exists in the data falls back to all
+    if (selectedRegion !== ALL_REGIONS && values.indexOf(selectedRegion) === -1) {
+        selectedRegion = ALL_REGIONS;
+    }
+    select.value = selectedRegion;
+}
+
+
+function onRegionChange() {
+    selectedRegion = document.getElementById("regionFilter").value || ALL_REGIONS;
+    renderAll();
+}
+
+
+function regionFilterActive() {
+    return selectedRegion !== ALL_REGIONS;
+}
+
+
+/* An account passes when no region is chosen, or its Billing Region matches */
+function accountMatchesRegion(account) {
+    if (!regionFilterActive()) return true;
+    if (!account) return false;
+    return String(account.region || "").trim().toLowerCase() === selectedRegion.trim().toLowerCase();
+}
+
+
+/* ---------------- Deal product ---------------- */
+
+function productSelectionLabel() {
+    var values = liveResolved ? liveResolved.productValues : [];
+    var kept = values.filter(function(p) { return removedProducts.indexOf(p) === -1; });
+    if (!values.length || removedProducts.length === 0) return "All products";
+    if (kept.length === 0) return "No products";
+    if (kept.length <= 2) return kept.join(", ");
+    return kept.length + " of " + values.length + " products";
+}
+
+
+function populateProductFilter() {
+
+    var menu = document.getElementById("productMultiMenu");
+    var values = liveResolved ? liveResolved.productValues : [];
+
+    // Forget anything ticked off that is no longer in the data
+    if (liveResolved) {
+        removedProducts = removedProducts.filter(function(p) { return values.indexOf(p) !== -1; });
+    }
+
+    var html = '<input class="multi-search" placeholder="Search" oninput="filterMultiMenu(this)" onclick="event.stopPropagation()">' +
+        '<label class="multi-option all"><input type="checkbox" value="__all__" onchange="onProductCheckbox(this)"' +
+        (removedProducts.length === 0 ? ' checked' : '') + '> All products</label>';
+
+    if (!liveResolved) html += '<div class="multi-option">Loading products...</div>';
+    else if (values.length === 0) html += '<div class="multi-option">No Product values found</div>';
+
+    values.forEach(function(name, i) {
+        html += '<label class="multi-option"><input type="checkbox" data-index="' + i + '" onchange="onProductCheckbox(this)"' +
+            (removedProducts.indexOf(name) === -1 ? ' checked' : '') + '> ' + escapeHtml(name) + '</label>';
+    });
+
+    menu.innerHTML = html;
+    var kept = values.filter(function(p) { return removedProducts.indexOf(p) === -1; });
+    var button = document.getElementById("productMultiButton");
+    if (!removedProducts.length || !values.length) button.innerHTML = '<span class="ph">All products</span>';
+    else if (!kept.length) button.innerHTML = '<span class="ph">No products</span>';
+    else if (kept.length <= 4) button.innerHTML = kept.map(function(n) {
+        return '<span class="chip">' + escapeHtml(n) + '<b onclick="removeProductChip(event, ' + values.indexOf(n) + ')" title="Remove">&times;</b></span>';
+    }).join("");
+    else button.innerHTML = '<span class="chip">' + kept.length + ' of ' + values.length + ' products</span>';
+}
+
+
+function removeProductChip(event, index) {
+    if (event) event.stopPropagation();
+    var values = liveResolved ? liveResolved.productValues : [];
+    var name = values[index];
+    if (name && removedProducts.indexOf(name) === -1) removedProducts.push(name);
+    renderAll();
+}
+
+
+function toggleProductMenu(event) {
+    if (event) event.stopPropagation();
+    var box = document.getElementById("productMulti");
+    box.classList.toggle("open");
+    var search = box.querySelector(".multi-search");
+    if (search && box.classList.contains("open")) search.focus();
+}
+
+
+function onProductCheckbox(input) {
+
+    var values = liveResolved ? liveResolved.productValues : [];
+
+    if (input.value === "__all__") {
+        removedProducts = input.checked ? [] : values.slice();
+    } else {
+        var name = values[Number(input.getAttribute("data-index"))];
+        if (!name) return;
+        if (input.checked) {
+            removedProducts = removedProducts.filter(function(p) { return p !== name; });
+        } else if (removedProducts.indexOf(name) === -1) {
+            removedProducts.push(name);
+        }
+    }
+
+    renderAll();
+    document.getElementById("productMulti").classList.add("open");
+}
+
+
+function productFilterActive() {
+    return removedProducts.length > 0;
+}
+
+
+/* A deal passes while it still carries one product that has not been ticked off.
+   A deal with no product at all answers to the "(No product)" entry. */
+function dealMatchesProducts(deal) {
+    if (!productFilterActive()) return true;
+    var list = (fieldInfo && fieldInfo.product.found) ? fieldValueList(deal[fieldInfo.product.api]) : [];
+    var named = list.map(function(p) { return String(p || "").trim(); })
+                    .filter(function(p) { return p !== ""; });
+    if (named.length === 0) return removedProducts.indexOf(NO_PRODUCT_LABEL) === -1;
+    return named.some(function(p) { return removedProducts.indexOf(p) === -1; });
+}
+
+
+/* True when either new filter is narrowing the data, which the hardcoded
+   targets know nothing about */
+function narrowingFiltersActive() {
+    return regionFilterActive() || productFilterActive();
+}
 
 
 function onGistCheckbox(input) {
 
-    var values = liveResolved ? liveResolved.gistValues : [];
+    var values = gistFilterOptions();
 
     if (input.value === "__all__") {
         selectedGistNames = [];
@@ -567,7 +916,7 @@ function onGistCheckbox(input) {
 
 /* Array of selected Gist Account Owner names; empty = no Gist filter */
 function currentGistSelection() {
-    return personalScope ? personalScope.gist.slice() : [];
+    return personalScope && personalScope.mode === "gist" ? personalScope.gist.slice() : [];
 }
 
 
@@ -628,21 +977,39 @@ function teamMatchesAccount(row, account) {
 
 function assignTeam(account) {
     for (var i = 0; i < SALES_TEAM_TARGETS.length; i++) {
+        if (SALES_TEAM_TARGETS[i].international) continue;
         if (teamMatchesAccount(SALES_TEAM_TARGETS[i], account)) return i;
+    }
+    // an international account with no team of its own belongs to the International row
+    if (account.isInternational) {
+        for (var j = 0; j < SALES_TEAM_TARGETS.length; j++) {
+            if (SALES_TEAM_TARGETS[j].international) return j;
+        }
     }
     return -1;
 }
 
 
 /* Which target rows belong to the selected owners / Gist filter */
-function teamRowsInScope(ownerNames, gistSelection) {
+function teamRowsInScope(ownerNames, gistSelection, mode) {
 
     var names = (ownerNames || []).map(function(n) { return n.trim().toLowerCase(); });
     var includesGist = (ownerNames || []).some(isGistHqName);
 
+    if (mode === "others") return [];                      // Others has no target
+    if (mode === "international") {
+        return SALES_TEAM_TARGETS.map(function(row, index) { return { row: row, index: index }; })
+            .filter(function(item) { return item.row.international; });
+    }
+    if (mode === "all") {
+        return SALES_TEAM_TARGETS.map(function(row, index) { return { row: row, index: index }; });
+    }
+
     return SALES_TEAM_TARGETS.map(function(row, index) { return { row: row, index: index }; }).filter(function(item) {
 
         var row = item.row;
+
+        if (row.international) return false;                // only shown in Overall
 
         if ((row.owners || []).some(function(o) { return names.indexOf(o.trim().toLowerCase()) !== -1; })) return true;
 
@@ -674,8 +1041,8 @@ function loadReport() {
     liveResolved = null;
     callsCache = {};
     aorGistExpanded = false;
-
     personalScope = null;
+
     document.getElementById("content").innerHTML = '<div class="loading">Loading your dashboard...</div>';
 
     (currentUser ? Promise.resolve(currentUser) : getCurrentUserSafe())
@@ -688,12 +1055,12 @@ function loadReport() {
             personalScope = resolvePersonalScope(live);
             populateOwnerFilter();
             renderAll();
-        })
-        .then(function() {
             var now = new Date();
-            document.getElementById("lastUpdated").innerText = "Last Updated: " +
-                now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + " " +
-                now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) + "  |  " + WIDGET_VERSION;
+            var lu = document.getElementById("lastUpdated");
+            lu.innerText = "Updated " +
+                now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " +
+                now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+            lu.title = WIDGET_VERSION;
         })
         .catch(function(err) {
             console.error("My dashboard load error:", err);
@@ -704,6 +1071,45 @@ function loadReport() {
             button.disabled = false;
             button.innerText = "Refresh";
         });
+}
+
+
+function getCurrentUserSafe() {
+    return ZOHO.CRM.CONFIG.getCurrentUser().then(function(data) {
+        var u = (data && data.users && data.users[0]) || {};
+        var name = u.full_name || [u.first_name, u.last_name].filter(Boolean).join(" ") || u.name || "";
+        if (!u.id || !name) throw new Error("Could not identify the logged-in user.");
+        return { id: String(u.id), name: name.trim() };
+    });
+}
+
+
+/*
+ * Account owner  -> sees their own accounts and deals (same as picking their name in the Management Dashboard).
+ * Gist Account Owner (owns no accounts, but is the Gist Account Owner on GIST HQ accounts)
+ *                -> sees GIST HQ with only their Gist accounts (same as GIST HQ + their name in the Gist filter).
+ */
+function resolvePersonalScope(live) {
+    var lower = currentUser.name.toLowerCase();
+    var ownerName = null;
+    Object.keys(live.ownerIdByName).forEach(function(k) { if (k === lower) ownerName = k; });
+    if (ownerName) {
+        // use the owner name exactly as CRM has it
+        var proper = currentUser.name;
+        Object.keys(live.accountsById).some(function(id) {
+            var a = live.accountsById[id];
+            if (a.ownerName.trim().toLowerCase() === lower) { proper = a.ownerName.trim(); return true; }
+            return false;
+        });
+        return { ownerName: proper, gist: [], mode: "owner", label: proper };
+    }
+    var key = gistKey(currentUser.name);
+    var gistMatch = live.gistValues.filter(function(v) { return v !== GIST_NOT_ASSIGNED && gistKey(v) === key; });
+    if (gistMatch.length) {
+        return { ownerName: GIST_HQ_OWNER_NAME, gist: [currentUser.name], mode: "gist",
+                 label: currentUser.name + " (Gist Account Owner)" };
+    }
+    return { ownerName: currentUser.name, gist: [], mode: "owner", label: currentUser.name };
 }
 
 
@@ -963,6 +1369,8 @@ function chooseProductField(options, deals) {
 function chooseDealTypeField(options, deals) {
     if (DEAL_FIELDS.dealType) return describeField(DEAL_FIELDS.dealType, options, true);
     return pickByTiers(options, [
+        function(o) { return String(o.label || "").trim().toLowerCase() === "deal type"; },
+        function(o) { return ["Type", "Opportunity_Type", "Deal_Type"].indexOf(o.api) !== -1; },
         function(o) { return /deal ?type/.test(optionText(o)); },
         function(o) { return o.api === "Type"; },
         function(o) { return /\btype\b/.test(optionText(o)); }
@@ -1001,6 +1409,12 @@ function buildLiveData(dealMeta, accountMeta, deals, accounts, demoResult) {
         })();
     fieldInfo.year = chooseYearField(dealOptions, deals);
     fieldInfo.dealType = chooseDealTypeField(dealOptions, deals);
+    // every Deals field with "type" in its label or API name is checked for "Renewal"
+    fieldInfo.renewalFields = dealOptions.filter(function(o) { return /\btype\b/.test(optionText(o)); })
+        .map(function(o) { return { api: o.api, label: o.label }; });
+    if (fieldInfo.dealType.api && !fieldInfo.renewalFields.some(function(o) { return o.api === fieldInfo.dealType.api; })) {
+        fieldInfo.renewalFields.push({ api: fieldInfo.dealType.api, label: fieldInfo.dealType.label });
+    }
 
     var fyDeals = deals.filter(function(d) { return dealFiscalYear(d) === FY_FILTER && dealTypeOk(d); });
     var scope = fyDeals.length ? fyDeals : deals;
@@ -1036,12 +1450,19 @@ function buildLiveData(dealMeta, accountMeta, deals, accounts, demoResult) {
     var scopedAccountIds = {};
     deals.forEach(function(d) {
         if (!dealTypeOk(d)) return;
+        if (ACCOUNT_SCOPE_FY_ONLY && dealFiscalYear(d) !== FY_FILTER) return;
         var accId = ddLookupId(d.Account_Name);
         if (accId) scopedAccountIds[accId] = true;
     });
 
     var accountsById = {};
     var ownerIdByName = {};
+    var allOwners = {};                 // every owner id seen on an account or a deal -> name
+
+    deals.forEach(function(d) {
+        var id = ddLookupId(d.Owner);
+        if (id) allOwners[id] = ddLookupName(d.Owner, "Unassigned");
+    });
     var gistSet = {};
     var gistHasEmpty = false;
     var teamAccountCounts = SALES_TEAM_TARGETS.map(function() { return 0; });
@@ -1074,7 +1495,10 @@ function buildLiveData(dealMeta, accountMeta, deals, accounts, demoResult) {
 
         accountsById[account.id] = account;
 
-        if (ownerId) ownerIdByName[ownerName.trim().toLowerCase()] = ownerId;
+        if (ownerId) {
+            ownerIdByName[ownerName.trim().toLowerCase()] = ownerId;
+            allOwners[ownerId] = ownerName;
+        }
 
         if (isGistHqName(ownerName)) {
             if (gistNames.length === 0) gistHasEmpty = true;
@@ -1084,6 +1508,30 @@ function buildLiveData(dealMeta, accountMeta, deals, accounts, demoResult) {
 
     var gistValues = Object.keys(gistSet).sort(function(a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
     if (gistHasEmpty) gistValues.push(GIST_NOT_ASSIGNED);
+
+    /* Billing Region values actually in use, for the region filter */
+    var regionSet = {};
+    Object.keys(accountsById).forEach(function(id) {
+        var r = String(accountsById[id].region || "").trim();
+        if (r) regionSet[r] = true;
+    });
+    var regionValues = Object.keys(regionSet).sort(function(a, b) {
+        return a.toLowerCase().localeCompare(b.toLowerCase());
+    });
+
+    /* Product values across the deals in play, plus an entry for deals carrying none */
+    var productSet = {};
+    var productHasEmpty = false;
+    deals.forEach(function(d) {
+        var list = fieldInfo.product.found ? fieldValueList(d[fieldInfo.product.api]) : [];
+        var named = list.filter(function(p) { return String(p || "").trim() !== ""; });
+        if (named.length === 0) productHasEmpty = true;
+        named.forEach(function(p) { productSet[String(p).trim()] = true; });
+    });
+    var productValues = Object.keys(productSet).sort(function(a, b) {
+        return a.toLowerCase().localeCompare(b.toLowerCase());
+    });
+    if (productHasEmpty) productValues.push(NO_PRODUCT_LABEL);
 
     var outsideWindow = fyDeals.filter(function(d) {
         return !isRemovedStage(d.Stage) && !stageDateQuarter(d);
@@ -1115,9 +1563,10 @@ function buildLiveData(dealMeta, accountMeta, deals, accounts, demoResult) {
         });
         accountsById[id].setA = bucketFocused;
         accountsById[id].setB = datedThisFy;
-        accountsById[id].focused = FOCUSED_MODE === "intersection"
-            ? (bucketFocused && datedThisFy) : (bucketFocused || datedThisFy);
-        accountsById[id].focusReason = bucketFocused && datedThisFy
+        accountsById[id].focused = !accountsById[id].isInternational && (FOCUSED_MODE === "intersection"
+            ? (bucketFocused && datedThisFy) : (bucketFocused || datedThisFy));
+        accountsById[id].focusReason = accountsById[id].isInternational ? "International account - not a focused account"
+            : bucketFocused && datedThisFy
             ? "Bucket " + accountsById[id].bucket + " and Expected Order Date in FY"
             : bucketFocused ? "Bucket " + accountsById[id].bucket
             : datedThisFy ? "Expected Order Date in FY (not " + EXCLUDED_PRODUCTS.join(" / ") + ")"
@@ -1140,11 +1589,28 @@ function buildLiveData(dealMeta, accountMeta, deals, accounts, demoResult) {
         dealAccount: dealAccount,
         accountsById: accountsById,
         ownerIdByName: ownerIdByName,
+        allOwners: allOwners,
         gistValues: gistValues,
+        regionValues: regionValues,
+        productValues: productValues,
         gistHqAccountCount: gistHqAccounts.length,
         teamAccountCounts: teamAccountCounts,
         yearDealCount: deals.filter(function(d) { return dealFiscalYear(d) === FY_FILTER; }).length,
         fyDealCount: fyDeals.length,
+        renewalLeftOut: deals.filter(function(d) { return dealFiscalYear(d) === FY_FILTER && isRenewalDeal(d); }).length,
+        renewalByField: (function() {
+            var out = {};
+            deals.forEach(function(d) {
+                if (dealFiscalYear(d) !== FY_FILTER) return;
+                (fieldInfo.renewalFields || []).forEach(function(o) {
+                    var v = fieldValueList(d[o.api]).join(" ");
+                    if (RENEWAL_PATTERN.test(v)) out[o.label] = (out[o.label] || 0) + 1;
+                });
+            });
+            return out;
+        })(),
+        mislabelledRenewals: deals.filter(function(d) { return dealFiscalYear(d) === FY_FILTER && isMislabelledRenewal(d); })
+            .map(function(d) { return { name: d.Deal_Name || "(No name)", account: ddLookupName(d.Account_Name, ""), stage: d.Stage || "" }; }),
         outsideWindow: outsideWindow
     };
 }
@@ -1214,7 +1680,23 @@ function accountHasDemo(live, accountId, selectedQuarter) {
 }
 
 
+function isRenewalDeal(deal) {
+    if (!deal) return false;
+    var typeText = (fieldInfo.renewalFields || []).map(function(o) { return fieldValueList(deal[o.api]).join(" "); }).join(" ");
+    return RENEWAL_PATTERN.test(typeText) || RENEWAL_PATTERN.test(String(deal.Deal_Name || "")) ||
+        RENEWAL_PATTERN.test(String(deal.Stage || ""));
+}
+
+
+/* Deal Type New but named / staged as a renewal: left out, and listed in Data notes so the Deal Type can be fixed */
+function isMislabelledRenewal(deal) {
+    return RENEWAL_PATTERN.test(String(deal.Deal_Name || "")) && !!(fieldInfo.dealType && fieldInfo.dealType.found) &&
+        valueIsNewDealType(deal[fieldInfo.dealType.api]);
+}
+
+
 function dealTypeOk(deal) {
+    if (isRenewalDeal(deal)) return false;
     if (!fieldInfo.dealType.found) return true;   // field not found: don't hide everything, a warning is shown
     return valueIsNewDealType(deal[fieldInfo.dealType.api]);
 }
@@ -1328,6 +1810,18 @@ function stageDateQuarter(deal, quarters) {
 }
 
 
+/* FY month ("2026-04") from the date that matches the deal's stage */
+function stageDateMonth(deal) {
+    if (isRemovedStage(deal.Stage)) return null;
+    var api = isClosedWonStage(deal.Stage) ? fieldInfo.actualOrderDate.api
+        : isClosedLostStage(deal.Stage) ? fieldInfo.closingDate.api
+        : fieldInfo.expectedOrderDate.api;
+    var date = ddParseDate(deal[api]);
+    if (!isInFyWindow(date)) return null;
+    return date.getFullYear() + "-" + ("0" + (date.getMonth() + 1)).slice(-2);
+}
+
+
 function stageDateName(stage) {
     if (isClosedWonStage(stage)) return "Actual Order Date";
     if (isClosedLostStage(stage)) return "Closing Date";
@@ -1381,10 +1875,40 @@ function hasExcludedProduct(ctx) {
 
 /* gistSelection = array of Gist Account Owner names; empty = no filter */
 function accountMatchesGist(account, gistSelection) {
+    if (typeof gistSelection === "string") gistSelection = [gistSelection];
     if (!gistSelection || !gistSelection.length) return true;
     if (!account) return false;
-    if (gistSelection.indexOf(GIST_NOT_ASSIGNED) !== -1 && account.gistNames.length === 0) return true;
-    return account.gistNames.some(function(n) { return gistSelection.indexOf(n) !== -1; });
+    var names = account.gistNames || [];
+    return gistSelection.some(function(sel) {
+        if (sel === GIST_OTHERS_LABEL) return !names.some(isListedGistName);
+        if (sel === GIST_NOT_ASSIGNED) return names.length === 0;
+        var key = gistKey(sel);
+        return names.some(function(n) { return gistKey(n) === key; });
+    });
+}
+
+
+function gistKey(name) {
+    return String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+
+function isListedGistName(name) {
+    var key = gistKey(name);
+    return GIST_OWNER_OPTIONS.some(function(o) { return gistKey(o) === key; });
+}
+
+
+/* Gist filter option for a CRM value: the listed name, or "Others" */
+function gistOptionOf(name) {
+    var key = gistKey(name);
+    for (var i = 0; i < GIST_OWNER_OPTIONS.length; i++) if (gistKey(GIST_OWNER_OPTIONS[i]) === key) return GIST_OWNER_OPTIONS[i];
+    return GIST_OTHERS_LABEL;
+}
+
+
+function gistFilterOptions() {
+    return GIST_OWNER_OPTIONS.concat([GIST_OTHERS_LABEL]);
 }
 
 
@@ -1403,6 +1927,9 @@ function dealContext(deal, live, selectedQuarter, gistSelection, cardMode) {
 
     var account = live.accountsById[accId] || null;
     if (!accountMatchesGist(account, gistSelection)) return null;
+    if (!accountMatchesRegion(account)) return null;
+    if (!accountMatchesOwnerScope(account)) return null;
+    if (!dealMatchesProducts(deal)) return null;
 
     var dateQuarters = dealDateQuarters(deal);
     var quarter = stageDateQuarter(deal, dateQuarters);
@@ -1417,6 +1944,7 @@ function dealContext(deal, live, selectedQuarter, gistSelection, cardMode) {
         account: account,
         accName: account ? account.name : ddLookupName(deal.Account_Name, "(Unnamed Account)"),
         quarter: quarter,
+        month: inWindow ? stageDateMonth(deal) : null,
         inWindow: inWindow,
         dateQuarters: dateQuarters,
         selectedQuarter: allQuarters ? ALL_QUARTERS : selectedQuarter,
@@ -1436,6 +1964,8 @@ function dealContext(deal, live, selectedQuarter, gistSelection, cardMode) {
 /* Quarter x Plan and Stage-wise funnel: stage date in FY, no Knimbus Default, no removed stages */
 function chartEligible(ctx) {
     if (!ctx.inWindow) return false;
+    if (ctx.excluded) return false;           // test deals
+
     if (hasExcludedProduct(ctx)) return false;
     return stageGroupOf(ctx.stage) !== null;
 }
@@ -1450,13 +1980,38 @@ function isPipelineDeal(ctx, applyProductRule) {
 }
 
 
+/* Resolve a scope ("list" / "all" / "others" / "international") into owner ids and the owner names behind them */
+function resolveOwnerScope(scope, live) {
+
+    var mode = scope.mode || "list";
+
+    if (mode === "list") {
+        var listed = ownerSetFromNames(scope.names || [], live);
+        return {
+            mode: mode, set: listed.set, missing: listed.missing,
+            names: (scope.names || []).filter(function(n) { return listed.missing.indexOf(n) === -1; })
+        };
+    }
+
+    var set = {}, names = [];
+    Object.keys(live.allOwners).forEach(function(id) {
+        var name = live.allOwners[id];
+        if (mode === "others" && isAllowedOwnerName(name)) return;
+        set[id] = true;
+        if (names.indexOf(name) === -1) names.push(name);
+    });
+    names.sort(function(a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
+
+    return { mode: mode, set: set, missing: [], names: names };
+}
+
+
 /* ownerSet = { userId: true } for the selected owners */
 function ownerSetFromNames(names, live) {
     var set = {};
     var missing = [];
     names.forEach(function(name) {
         var id = live.ownerIdByName[name.trim().toLowerCase()];
-        if (!id && currentUser && name.trim().toLowerCase() === currentUser.name.toLowerCase()) id = currentUser.id;
         if (id) set[id] = true;
         else missing.push(name);
     });
@@ -1544,6 +2099,8 @@ function computeDealMetrics(live, ownerSet, gistSelection, selectedQuarter) {
         plans: [],
         matrix: {},
         pipelineByQuarter: {},
+        monthMatrix: {},
+        pipelineByMonth: {},
         planTotals: {},
         groupTotals: {},
         groupStages: {},
@@ -1552,6 +2109,7 @@ function computeDealMetrics(live, ownerSet, gistSelection, selectedQuarter) {
         leftOut: { achieved: { amount_lakh: 0, count: 0 }, payment_received: { amount_lakh: 0, count: 0 },
                    payment_pending: { amount_lakh: 0, count: 0 }, current_pipeline: { amount_lakh: 0, count: 0 } },
         pipelineTableAccounts: {},
+        noDate: { amount_lakh: 0, count: 0, accounts: {} },
         chartDeals: 0,
         dealsWithAmount: 0,
         dealsWithPlan: 0
@@ -1560,6 +2118,10 @@ function computeDealMetrics(live, ownerSet, gistSelection, selectedQuarter) {
     quarters.forEach(function(q) {
         m.matrix[q] = {};
         m.pipelineByQuarter[q] = { amount_lakh: 0, count: 0, accounts: {} };
+        monthsOfQuarter(q).forEach(function(mk) {
+            m.monthMatrix[mk] = {};
+            m.pipelineByMonth[mk] = { amount_lakh: 0, count: 0, accounts: {} };
+        });
     });
 
     live.deals.forEach(function(deal) {
@@ -1583,6 +2145,12 @@ function computeDealMetrics(live, ownerSet, gistSelection, selectedQuarter) {
             });
         }
 
+        // Open deals with no Expected Order Date in the FY: in no quarter (shown as "Not counted")
+        if (!ctx.inWindow && !ctx.excluded && !hasExcludedProduct(ctx) && stageGroupOf(ctx.stage) !== null &&
+            isPipelineDeal(ctx) && matchesAccountOwner(ctx, ownerSet)) {
+            addAmount(m, "noDate", ctx.amount, ctx.accId);
+        }
+
         if (!chartEligible(ctx)) return;
         if (ctx.selectedQuarter !== ALL_QUARTERS && ctx.quarter !== ctx.selectedQuarter) return;
         if (!matchesAccountOwner(ctx, ownerSet)) return;
@@ -1601,6 +2169,7 @@ function computeDealMetrics(live, ownerSet, gistSelection, selectedQuarter) {
         if (countsAsExpected(ctx)) {
             addAmount(m.matrix[ctx.quarter], ctx.plan, ctx.amount, ctx.accId);
             addAmount(m.planTotals, ctx.plan, ctx.amount, ctx.accId);
+            if (ctx.month && m.monthMatrix[ctx.month]) addAmount(m.monthMatrix[ctx.month], ctx.plan, ctx.amount, ctx.accId);
         }
 
         if (isPipelineDeal(ctx)) {
@@ -1608,6 +2177,11 @@ function computeDealMetrics(live, ownerSet, gistSelection, selectedQuarter) {
             m.pipelineByQuarter[ctx.quarter].count += 1;
             m.pipelineByQuarter[ctx.quarter].accounts[ctx.accId] = true;
             m.pipelineTableAccounts[ctx.accId] = true;
+            if (ctx.month && m.pipelineByMonth[ctx.month]) {
+                m.pipelineByMonth[ctx.month].amount_lakh += ctx.amount;
+                m.pipelineByMonth[ctx.month].count += 1;
+                m.pipelineByMonth[ctx.month].accounts[ctx.accId] = true;
+            }
         }
     });
 
@@ -1618,7 +2192,8 @@ function computeDealMetrics(live, ownerSet, gistSelection, selectedQuarter) {
     found.sort().forEach(function(p) {
         if (m.plans.indexOf(p) === -1 && p !== "No Plan") m.plans.push(p);
     });
-    // Deals without a plan are not shown in Quarter x Plan
+    // Deals without a plan get their own column, so the plan columns add up to the pipeline
+    if (found.indexOf("No Plan") !== -1) m.plans.push("No Plan");
 
     m.groups = orderedGroups(Object.keys(m.groupTotals));
 
@@ -1653,6 +2228,13 @@ function teamIndexForDeal(ctx) {
         for (var j = 0; j < SALES_TEAM_TARGETS.length; j++) {
             var row = SALES_TEAM_TARGETS[j];
             if ((row.gist || []).length && ctx.account.gistNames.some(function(n) { return gistNameMatchesKeywords(n, row.gist); })) return j;
+        }
+    }
+
+    // an international account with no team of its own belongs to the International row
+    if (ctx.account && ctx.account.isInternational) {
+        for (var k = 0; k < SALES_TEAM_TARGETS.length; k++) {
+            if (SALES_TEAM_TARGETS[k].international) return k;
         }
     }
 
@@ -1712,8 +2294,11 @@ function computeWonLost(live, selectedQuarter, gistSelection) {
         var targets = [bucketFor(result.owners, ctx.account.ownerId)];
 
         if (isGistHqName(ctx.account.ownerName)) {
-            var names = ctx.account.gistNames.length ? ctx.account.gistNames : [GIST_NOT_ASSIGNED];
-            names.forEach(function(n) { targets.push(bucketFor(result.gist, n)); });
+            // bucket by the Gist filter options (8 names + Others)
+            var labels = {};
+            ctx.account.gistNames.forEach(function(n) { labels[gistOptionOf(n)] = true; });
+            if (!ctx.account.gistNames.length) labels[GIST_OTHERS_LABEL] = true;
+            Object.keys(labels).forEach(function(n) { targets.push(bucketFor(result.gist, n)); });
         }
 
         targets.forEach(function(b) {
@@ -1736,6 +2321,7 @@ function filterAccounts(live, ownerSet, gistSelection) {
         var a = live.accountsById[id];
         if (!a.inScope) return;
         if (!ownerSet[a.ownerId]) return;
+        if (!accountMatchesOwnerScope(a)) return;
         if (!accountMatchesGist(a, gistSelection)) return;
         list.push(a);
     });
@@ -1769,6 +2355,7 @@ function getOwnerCalls(ownerId) {
 
 function getCallsForOwners(ownerSet) {
     var ids = Object.keys(ownerSet);
+    if (ids.length > 6) return getAllCalls();      // Overall / Others: one fetch instead of dozens
     return Promise.all(ids.map(getOwnerCalls)).then(function(lists) {
         var out = [];
         lists.forEach(function(l) { out = out.concat(l); });
@@ -1912,9 +2499,9 @@ function computeAccountStats(accounts, calls, dealStatus) {
    TARGETS FOR THE CURRENT FILTERS
    ========================================================= */
 
-function targetsForFilters(ownerNames, gistSelection) {
+function targetsForFilters(ownerNames, gistSelection, mode) {
 
-    var rows = teamRowsInScope(ownerNames, gistSelection);
+    var rows = teamRowsInScope(ownerNames, gistSelection, mode);
     var result = { rows: rows.length, fy: 0, Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
 
     rows.forEach(function(item) {
@@ -1940,57 +2527,107 @@ function renderAll() {
     if (!personalScope) return;
 
     var ownerNames = effectiveOwnerNames();
+    var mode = ownerScopeMode();
     var selectedQuarter = currentQuarterSelection();
 
     populateGistOwnerFilter();
+    populateRegionFilter();
+    populateProductFilter();
 
     var gistSelection = currentGistSelection();
     var period = periodLabel(selectedQuarter);
-    var targets = targetsForFilters(ownerNames, gistSelection);
+    var targets = targetsForFilters(ownerNames, gistSelection, mode);
     var target = targetValue(targets, selectedQuarter);
     var allQuarters = selectedQuarter === ALL_QUARTERS;
 
     aorLive = null;
     updateSummaryTitle(selectedQuarter, gistSelection);
 
-    var targetSub = !targets.rows ? "No target set"
-        : (allQuarters ? targets.rows + (targets.rows === 1 ? " team" : " teams") : "FY target " + formatLakh(targets.fy));
+    var scopeNote = mode === "all" ? "All CRM owners, incl. international"
+        : mode === "international" ? "Accounts with Billing Region = International"
+        : mode === "others" ? "Owners outside the sales team (international left out), no target"
+        : selectedOwnerName === ALL_OWNERS_VALUE ? ALLOWED_ACCOUNT_OWNERS.join(", ")
+        : "";
+
+    var subParts = [];
+    if (scopeNote) subParts.push(scopeNote);
+    else if (targets.rows) subParts.push(targets.rows + (targets.rows === 1 ? " team" : " teams"));
+    if (!allQuarters && targets.fy) subParts.push("FY target " + formatLakh(targets.fy));
+    if (!targets.rows && mode !== "others") subParts = ["No target set"];
+    var targetSub = subParts.join(" · ");
 
     var html = "";
 
-    html += '<div class="card-row">';
-    html += cardHtml("Target (" + (allQuarters ? FY_LONG_LABEL : selectedQuarter) + ")", formatLakh(target), "target", "target", escapeHtml(targetSub));
-    html += cardHtml("Achieved (Closed Won)", "Calculating...", "achieved waiting", "achieved");
-    html += cardHtml("Payment Received", "Calculating...", "achieved waiting", "payment_received");
-    html += cardHtml("Payment Pending", "Calculating...", "pending waiting", "payment_pending");
-    html += '</div>';
+    // Targets are fixed per team for the full year and every product, so say so
+    // plainly while a region or product filter is cutting the actuals.
+    if (narrowingFiltersActive()) {
+        var activeBits = [];
+        if (regionFilterActive()) activeBits.push("Region: " + escapeHtml(selectedRegion));
+        if (productFilterActive()) {
+            activeBits.push(removedProducts.length + " product" +
+                (removedProducts.length === 1 ? "" : "s") + " removed (" +
+                escapeHtml(removedProducts.join(", ")) + ")");
+        }
+        html += '<div style="margin-bottom:14px;padding:10px 14px;border:1px solid #fcd34d;' +
+            'background:#fffbeb;border-radius:6px;font-size:13px;color:#78350f;">' +
+            '<strong>Filtered view.</strong> ' + activeBits.join(" &nbsp;&middot;&nbsp; ") +
+            '. Targets are fixed per team for the whole year and all products, so every ' +
+            '&ldquo;% of target&rdquo; below compares a filtered actual against an unfiltered target.' +
+            '</div>';
+    }
 
-    html += '<div class="card-row focus">';
-    html += cardHtml("Focused Accounts", "Calculating...", "waiting", "focused",
-        "All Bucket " + FOCUSED_BUCKET_PREFIXES.join("/") + ", plus Expected Order Date in FY (excl. " + EXCLUDED_PRODUCTS.join(", ") + ")");
-    html += cardHtml("Touched - Last " + TOUCHED_WINDOW_DAYS + " Days", "Calculating...", "achieved waiting", "focused_touched");
-    html += cardHtml("Demo Done", "Calculating...", "achieved waiting", "focused_demo");
-    html += cardHtml("Pipeline - Focused", "Calculating...", "pending waiting", "current_pipeline");
-    html += cardHtml("Closed Won (Focused)", "Calculating...", "achieved waiting", "focused_won");
-    html += cardHtml("Closed Lost (Focused)", "Calculating...", "waiting", "focused_lost");
-    html += cardHtml("Not Touched - " + TOUCHED_WINDOW_DAYS + "+ Days", "Calculating...", "pending waiting", "focused_untouched");
-    html += '</div>';
+    var periodNote = allQuarters ? FY_LONG_LABEL : selectedQuarter + " (" + QUARTER_INFO[selectedQuarter].range + ")";
 
-    html += '<div class="section"><h2>Bucket-wise Activity</h2>';
-    html += '<p class="section-note">Accounts with a Deal Type New deal. Open Deals, Closed Lost and Closed Won count accounts with a ' +
-        'Deal Type New, Deal Year ' + FY_FILTER + ' deal in that stage (Expected Order Date / Closing Date / Actual Order Date in the ' +
-        'selected period). Call activity is measured from today, so the quarter filter does not change it. ' +
-        'Last 30 + 31-60 + 60+ + Non-Touched + Lost - No Follow-up = Total. Focused = accounts behind the Focused Accounts card.</p>';
-    html += '<div id="bucketWrap"><div class="loading">Calculating account activity...</div></div>';
-    html += '</div>';
+    html += '<div id="topAlert"></div>';
 
-    html += '<div class="section"><h2>Expected Business, ' + escapeHtml(period) + '</h2>';
-    html += '<h3>Quarter &times; Plan</h3><div id="expectedBusinessWrap"><div class="loading">Loading deals...</div></div>';
-    html += '<h3>Target vs Achievement</h3><div id="teamTargetWrap"><div class="loading">Loading deals...</div></div>';
-    html += '</div>';
+    html += '<div class="section"><div class="sec-head"><h2>Revenue</h2><span class="note">Target, Closed Won and payments &middot; ' +
+        escapeHtml(periodNote) + '</span></div><div class="card-row">';
+    html += cardHtml("Target", formatLakh(target), "target", "target", escapeHtml(targetSub),
+        "Sum of the team targets for the selected owner and period");
+    html += cardHtml("Achieved (Closed Won)", "Calculating...", "achieved waiting", "achieved", "",
+        "Closed Won stages, Actual Order Date in the period, by deal owner. The black line on the bar is the pace: how much of the period has passed.");
+    html += cardHtml("Payment received", "Calculating...", "achieved waiting", "payment_received", "",
+        "Payment Received Amount of paid deals, by Payment Receiving Date");
+    html += cardHtml("Payment pending", "Calculating...", "pending waiting", "payment_pending", "",
+        "Closed Won deals still waiting for payment (Email Confirmation, PI Sent - Order Received)");
+    html += '</div></div>';
 
-    html += '<div class="section"><h2>Stage-wise Expected Business, ' + escapeHtml(period) + '</h2>';
-    html += '<div id="stageFunnelWrap"><div class="loading">Loading deals...</div></div>';
+    html += '<div class="section"><div class="sec-head"><h2>Pipeline</h2><span class="note">Open deals (not won, lost or renewal) &middot; ' +
+        escapeHtml(periodNote) + '</span></div><div class="card-row">';
+    html += cardHtml("Total pipeline", "Calculating...", "waiting", "all_pipeline", "",
+        "All open deals on accounts owned by the selected owner, whoever owns the deal. Same as the Quarter x Plan table.");
+    html += cardHtml("Focused pipeline", "Calculating...", "pending waiting", "current_pipeline", "",
+        "Open deals on focused accounts where the deal owner also owns the account. " + EXCLUDED_PRODUCTS.join(", ") + " left out.");
+    html += cardHtml("Coverage", "Calculating...", "waiting", "", "",
+        "Total pipeline divided by the target still to achieve. 3x or more is healthy.");
+    html += cardHtml("Not counted (fix in CRM)", "Calculating...", "pending waiting", "nodate_pipeline", "",
+        "Open deals whose Expected Order Date is blank or outside " + FY_LONG_LABEL + ", so they are in no quarter", "warnbox");
+    html += '</div></div>';
+
+    html += '<div class="section"><div class="sec-head"><h2>Account activity</h2><span class="note" id="focusNote">Focused accounts: calculating...</span>' +
+        '<span class="note right">Focused = Bucket ' + FOCUSED_BUCKET_PREFIXES.join("/") + ', or Expected Order Date in FY</span></div>';
+    html += '<div class="card-row five">';
+    html += cardHtml("Touched, last " + TOUCHED_WINDOW_DAYS + " days", "Calculating...", "achieved waiting", "focused_touched");
+    html += cardHtml("Not touched " + TOUCHED_WINDOW_DAYS + "+ days", "Calculating...", "bad waiting", "focused_untouched");
+    html += cardHtml("Demo done", "Calculating...", "waiting", "focused_demo");
+    html += cardHtml("Closed Won", "Calculating...", "achieved waiting", "focused_won");
+    html += cardHtml("Closed Lost", "Calculating...", "waiting", "focused_lost");
+    html += '</div></div>';
+
+    html += '<div class="section"><div class="sec-head"><h2>Target vs achievement</h2><span class="note">Closed Won by Actual Order Date' +
+        (allQuarters ? ' &middot; ' + currentFyQuarter() + ' is the current quarter' : '') + '</span></div>';
+    html += '<div id="teamTargetWrap"><div class="loading">Loading deals...</div></div></div>';
+
+    html += '<div class="section"><div class="sec-head"><h2>Expected business by quarter and plan</h2>' +
+        '<span class="note">Open deals by Expected Order Date &middot; by account owner</span></div>';
+    html += '<div id="expectedBusinessWrap"><div class="loading">Loading deals...</div></div></div>';
+
+    html += '<div class="two-col">';
+    html += '<div class="section"><div class="sec-head"><h2>Pipeline by stage</h2><span class="note">Open deals &middot; counts deals</span></div>';
+    html += '<div id="stageFunnelWrap"><div class="loading">Loading deals...</div></div></div>';
+    html += '<div class="section"><div class="sec-head"><h2>Bucket-wise activity</h2><span class="note">Accounts &middot; calls measured from today</span>' +
+        '<button class="btn-light right" id="nbBtn" style="display:none" onclick="toggleNoBucket()"></button></div>';
+    html += '<div id="bucketWrap"><div class="loading">Calculating account activity...</div></div></div>';
     html += '</div>';
 
     document.getElementById("content").innerHTML = html;
@@ -2006,23 +2643,28 @@ function renderAll() {
 
             populateGistOwnerFilter();
 
-            var owners = ownerSetFromNames(ownerNames, live);
+            var owners = resolveOwnerScope({ names: ownerNames, mode: mode }, live);
+            ownerNames = owners.names;
 
             if (Object.keys(owners.set).length === 0) {
-                showLiveError("No accounts are owned by " + ownerNames.join(", ") + ". Check the names in ALLOWED_ACCOUNT_OWNERS.");
+                showLiveError(mode === "others"
+                    ? "Every owner in CRM is already in the sales team, so there is nothing outside it."
+                    : "No accounts are owned by " + (ownerNames.join(", ") || selectedOwnerName) + ". Check the names in ALLOWED_ACCOUNT_OWNERS.");
                 return;
             }
 
             var metrics = computeDealMetrics(live, owners.set, gistSelection, selectedQuarter);
 
             updateAmountCards(metrics.cards, target, metrics.pipelineAccounts, metrics.leftOut);
-            renderTeamTable(computeTeamMetrics(live), live, ownerNames, gistSelection, selectedQuarter);
+            updatePipelineCards(metrics, target);
+            renderTeamTable(computeTeamMetrics(live), live, ownerNames, gistSelection, selectedQuarter, mode);
             renderExpectedBusiness(metrics, live, targets, owners.missing);
             renderStageFunnel(metrics);
 
             aorLive = {
                 live: live,
-                ownerNames: ownerNames.filter(function(n) { return owners.missing.indexOf(n) === -1; }),
+                ownerNames: summaryOwnerNames(owners, live, gistSelection),
+                scopeMode: mode,
                 wonLost: computeWonLost(live, selectedQuarter, gistSelection),
                 gistSelection: gistSelection,
                 ownerStats: null,
@@ -2041,22 +2683,26 @@ function renderAll() {
 
             var focus = computeFocusedStats(live, accounts, calls, dealStatus, selectedQuarter);
 
-            setCardValue("focused", focus.focused);
-            setCardSub("focused", accountShareSub(focus.focused, focus.allAccounts) + " of this owner" +
-                '<br>Bucket only ' + focus.setAOnly + ', date only ' + focus.setBOnly + ', both ' + focus.bothSets);
-            setCardValue("focused_touched", focus.touched);
-            setCardSub("focused_touched", accountShareSub(focus.touched, focus.focused));
-            setCardValue("focused_demo", focus.demo);
-            setCardSub("focused_demo", accountShareSub(focus.demo, focus.focused) + demoSourceNote(live));
-            setCardValue("focused_untouched", focus.untouched);
-            setCardSub("focused_untouched", accountShareSub(focus.untouched, focus.focused));
-            setCardValue("focused_won", focus.won);
-            setCardSub("focused_won", accountShareSub(focus.won, focus.focused));
-            setCardValue("focused_lost", focus.lost);
-            setCardSub("focused_lost", accountShareSub(focus.lost, focus.focused));
+            var focusNote = document.getElementById("focusNote");
+            if (focusNote) {
+                focusNote.innerHTML = '<span class="clickable" data-cat="focused">' + Number(focus.focused).toLocaleString("en-IN") +
+                    ' focused accounts</span> (' + (percentText(focus.focused, focus.allAccounts) || "0%") + ' of ' +
+                    Number(focus.allAccounts).toLocaleString("en-IN") + ') &middot; Bucket only ' + focus.setAOnly +
+                    ', date only ' + focus.setBOnly + ', both ' + focus.bothSets;
+            }
+            [["focused_touched", focus.touched, "#0f8a5f"], ["focused_untouched", focus.untouched, "#c0392b"],
+             ["focused_demo", focus.demo, "#2563eb"], ["focused_won", focus.won, "#0f8a5f"], ["focused_lost", focus.lost, "#9ca3af"]
+            ].forEach(function(c) {
+                setCardValue(c[0], Number(c[1]).toLocaleString("en-IN"));
+                var pct = focus.focused ? Math.min(100, c[1] / focus.focused * 100) : 0;
+                setCardSub(c[0], (percentText(c[1], focus.focused) || "0%") + ' of focused' +
+                    (c[0] === "focused_demo" ? demoSourceNote(live) : "") + barHtml(pct, c[2]));
+            });
 
             var bucketWrap = document.getElementById("bucketWrap");
+            lastBucketSummary = stats.bucket_summary;
             if (bucketWrap) bucketWrap.innerHTML = renderBucketTable(stats.bucket_summary);
+            updateNoBucketButton();
 
             aorLive.ownerStats = {};
             aorLive.ownerNames.forEach(function(name) {
@@ -2091,6 +2737,23 @@ function showLiveError(message) {
 }
 
 
+/* Overall / Others can have many owners - show the biggest ones so the table stays readable */
+function summaryOwnerNames(owners, live, gistSelection) {
+
+    if (owners.mode === "list") return owners.names.slice();
+
+    var counts = {};
+    filterAccounts(live, owners.set, gistSelection).forEach(function(a) {
+        counts[a.ownerName] = (counts[a.ownerName] || 0) + 1;
+    });
+
+    return owners.names
+        .filter(function(n) { return counts[n]; })
+        .sort(function(a, b) { return counts[b] - counts[a]; })
+        .slice(0, 20);
+}
+
+
 function updateSummaryTitle(selectedQuarter, gistSelection) {
     var title = "Account Owner Summary (" + periodLabel(selectedQuarter) + ", Deal Type New";
     if (gistSelection && gistSelection.length) title += ", Gist account owner: " + gistSelection.join(", ");
@@ -2098,14 +2761,48 @@ function updateSummaryTitle(selectedQuarter, gistSelection) {
 }
 
 
-function cardHtml(title, value, colorClass, category, sub) {
+function cardHtml(title, value, colorClass, category, sub, info, cardClass) {
+    var key = category || ("x-" + title.toLowerCase().replace(/[^a-z]+/g, "-"));
     var clickableClass = category ? " clickable" : "";
     var dataAttr = category ? ' data-cat="' + category + '"' : "";
-    var idAttr = category ? ' id="card-' + category + '"' : "";
-    var subId = category ? ' id="card-sub-' + category + '"' : "";
-    return '<div class="card"><div class="card-title">' + escapeHtml(title) + '</div>' +
-        '<div class="card-value ' + colorClass + clickableClass + '"' + idAttr + dataAttr + '>' + value + '</div>' +
-        '<div class="card-sub"' + subId + '>' + (sub || "") + '</div></div>';
+    return '<div class="card' + (cardClass ? " " + cardClass : "") + '"><div class="card-title"><span>' + escapeHtml(title) + '</span>' +
+        (info ? '<span class="info" title="' + escapeHtml(info) + '">i</span>' : '') + '</div>' +
+        '<div class="card-value ' + colorClass + clickableClass + '" id="card-' + key + '"' + dataAttr + '>' + value + '</div>' +
+        '<div class="card-sub" id="card-sub-' + key + '">' + (sub || "") + '</div></div>';
+}
+
+
+function barHtml(pct, color, pacePct) {
+    pct = Math.max(0, Math.min(100, Number(pct) || 0));
+    return '<div class="bar"><i style="width:' + pct.toFixed(1) + '%;background:' + color + '"></i>' +
+        (pacePct !== undefined && pacePct !== null ? '<span class="pace" style="left:' + Math.max(0, Math.min(100, pacePct)).toFixed(1) +
+            '%" title="Pace: ' + Math.round(pacePct) + '% of the period has passed"></span>' : '') + '</div>';
+}
+
+
+/* Share of the selected period (full FY or one quarter) that has passed, 0..1 */
+function periodElapsed(selectedQuarter) {
+    var start = FY_START, end = FY_END;
+    if (selectedQuarter && selectedQuarter !== ALL_QUARTERS) {
+        var qi = QUARTERS.indexOf(selectedQuarter);
+        start = new Date(FY_START_YEAR, 3 + qi * 3, 1);
+        end = new Date(FY_START_YEAR, 6 + qi * 3, 1);
+    }
+    var now = new Date();
+    if (now <= start) return 0;
+    if (now >= end) return 1;
+    return (now - start) / (end - start);
+}
+
+
+/* Badge that judges an amount against the share of the target that should be done by now */
+function paceBadge(part, whole, expectedShare) {
+    part = Number(part || 0); whole = Number(whole || 0);
+    if (!whole) return '<span class="pct none">No target</span>';
+    var share = part / whole;
+    var exp = expectedShare === undefined ? 1 : Math.max(expectedShare, 0.0001);
+    var cls = share >= exp ? "good" : (share >= exp * 0.8 ? "ok" : "low");
+    return '<span class="pct ' + cls + '">' + (percentText(part, whole) || "0%") + '</span>';
 }
 
 
@@ -2149,7 +2846,14 @@ function accountShareSub(count, total) {
 
 function targetShareSub(amountLakh, targetLakh) {
     var pct = percentText(amountLakh, targetLakh);
-    return pct ? '<strong>' + pct + '</strong> of ' + formatLakh(targetLakh) + ' target' : "No target set";
+    if (!pct) return "No target set";
+    // Targets are set per team for the whole year and every product, so a
+    // region or product filter cuts the actual without cutting the target.
+    if (narrowingFiltersActive()) {
+        return '<strong>' + pct + '</strong> of ' + formatLakh(targetLakh) +
+            ' target <span style="color:#b45309">(target not filtered)</span>';
+    }
+    return '<strong>' + pct + '</strong> of ' + formatLakh(targetLakh) + ' target';
 }
 
 
@@ -2191,31 +2895,94 @@ function updateAmountCards(cards, targetLakh, pipelineAccounts, leftOut) {
         setCardValue(category, formatLakh(cards[category]));
     });
 
-    setCardSub("achieved", targetShareSub(cards.achieved, targetLakh) + leftOutLine("achieved"));
-    setCardSub("payment_received", targetShareSub(cards.payment_received, targetLakh) + leftOutLine("payment_received"));
-    setCardSub("payment_pending", leftOutLine("payment_pending").replace(/^<br>/, ""));
-    setCardSub("current_pipeline", '<strong>' + accountsLabel(Object.keys(pipelineAccounts || {}).length) + '</strong>' +
-        leftOutLine("current_pipeline"));
+    var sel = currentQuarterSelection();
+    var elapsed = periodElapsed(sel);
+    var achShare = targetLakh ? cards.achieved / targetLakh : 0;
+    var paceText = "";
+    if (targetLakh && elapsed > 0 && elapsed < 1) {
+        var gap = Math.round((achShare - elapsed) * 100);
+        paceText = ' <span class="tagw ' + (gap >= 0 ? "good" : gap > -15 ? "warn" : "bad") + '">' +
+            (gap >= 0 ? gap + " pts ahead of pace" : (-gap) + " pts behind pace") + '</span>';
+    }
+    setCardSub("achieved", targetShareSub(cards.achieved, targetLakh) +
+        (targetLakh ? ' &middot; ' + Math.round(elapsed * 100) + '% of ' + (sel === ALL_QUARTERS ? "year" : "quarter") + ' gone' : '') +
+        paceText + leftOutLine("achieved") +
+        (targetLakh ? barHtml(achShare * 100, achShare >= elapsed ? "#0f8a5f" : achShare >= elapsed * 0.8 ? "#e0a23a" : "#c0392b", elapsed * 100) : ""));
+    var collected = cards.achieved ? cards.payment_received / cards.achieved : 0;
+    setCardSub("payment_received", (cards.achieved ? '<strong>' + Math.round(collected * 100) + '%</strong> of achieved collected &middot; ' : '') +
+        targetShareSub(cards.payment_received, targetLakh) + leftOutLine("payment_received") +
+        (cards.achieved ? barHtml(collected * 100, "#34b27b") : ""));
+    setCardSub("payment_pending", "on Closed Won deals" + leftOutLine("payment_pending"));
+    setCardSub("current_pipeline", '<strong>' + accountsLabel(Object.keys(pipelineAccounts || {}).length) + '</strong> &middot; by deal owner, focused accounts');
+}
+
+
+/* Total pipeline, Coverage and Not counted cards (account-owner view, same as Quarter x Plan) */
+function updatePipelineCards(m, targetLakh) {
+
+    var total = 0;
+    m.quarters.forEach(function(q) { total += m.pipelineByQuarter[q].amount_lakh; });
+    var accountCount = Object.keys(m.pipelineTableAccounts).length;
+
+    setCardValue("all_pipeline", formatLakh(total));
+    setCardSub("all_pipeline", '<strong>' + accountsLabel(accountCount) + '</strong> &middot; by account owner');
+
+    var remaining = Math.max(0, Number(targetLakh || 0) - Number(m.cards.achieved || 0));
+    var covEl = document.getElementById("card-x-coverage");
+    if (covEl) {
+        covEl.classList.remove("waiting");
+        if (!targetLakh) {
+            covEl.innerText = "-";
+            setCardSub("x-coverage", "No target for this selection");
+        } else if (remaining <= 0) {
+            covEl.innerText = "Met";
+            covEl.className = "card-value achieved";
+            setCardSub("x-coverage", "Target already achieved");
+        } else {
+            var cov = total / remaining;
+            covEl.innerText = cov.toFixed(1) + "\u00d7";
+            setCardSub("x-coverage", formatLakh(total) + ' pipeline for ' + formatLakh(remaining) + ' still to achieve ' +
+                '<span class="tagw ' + (cov >= 3 ? "good" : cov >= 1.5 ? "warn" : "bad") + '">' +
+                (cov >= 3 ? "Healthy" : cov >= 1.5 ? "Thin" : "Low") + '</span>');
+        }
+    }
+
+    var nd = m.noDate || { amount_lakh: 0, count: 0 };
+    setCardValue("nodate_pipeline", formatLakh(nd.amount_lakh));
+    setCardSub("nodate_pipeline", nd.count ? nd.count + (nd.count === 1 ? " open deal has" : " open deals have") +
+        " no Expected Order Date in " + FY_LONG_LABEL : "Every open deal has an Expected Order Date in the FY");
+
+    var alertBox = document.getElementById("topAlert");
+    if (alertBox) {
+        alertBox.innerHTML = nd.count ? '<div class="alert"><span>&#9888;</span><span><b>' + nd.count + (nd.count === 1 ? ' open deal' : ' open deals') +
+            ' worth ' + formatLakh(nd.amount_lakh) + '</b> ' + (nd.count === 1 ? 'has' : 'have') + ' no Expected Order Date in ' + FY_LONG_LABEL +
+            ', so ' + (nd.count === 1 ? 'it is' : 'they are') + ' not in the pipeline below.</span>' +
+            '<button class="clickable" data-cat="nodate_pipeline">See deals to fix</button></div>' : '';
+    }
 }
 
 
 function renderBucketTable(bucketSummary) {
 
-    var buckets = Object.keys(bucketSummary || {}).sort(function(a, b) {
+    var allBuckets = Object.keys(bucketSummary || {}).sort(function(a, b) {
         return a.toLowerCase().localeCompare(b.toLowerCase());
     });
+    var buckets = allBuckets.filter(function(b) { return showNoBucket || !isNoBucketName(b); });
+    var hiding = buckets.length < allBuckets.length;
 
-    if (buckets.length === 0) return '<div class="loading">No accounts for the selected filters.</div>';
+    if (allBuckets.length === 0) return '<div class="loading">No accounts for the selected filters.</div>';
+    if (buckets.length === 0) return '<div class="loading">Every account here has no bucket. Click "Show No Bucket".</div>';
 
     var html = '<div class="table-scroll"><table><thead><tr><th style="text-align:left;">Bucket</th>' +
-        '<th>Total</th><th>Focused</th><th>Open Deals</th><th>Closed Lost</th><th>Closed Won</th>' +
-        '<th>Last 30 Days</th><th>31-60 Days</th><th>60+ Days</th><th>Non-Touched</th><th>Lost - No Follow-up</th></tr></thead><tbody>';
+        '<th>Total</th><th>Focused</th><th>Open deals</th><th>Won</th><th>Lost</th>' +
+        '<th>Last 30</th><th>31-60</th><th>60+</th><th>Not touched</th><th>Lost, no follow-up</th></tr></thead><tbody>';
 
     var grand = { Total: 0, focused: 0, open_deals: 0, closed_lost: 0, closed_won: 0, last_30: 0, days_31_60: 0, days_60_plus: 0, non_touched: 0, lost_nf: 0 };
 
-    function bucketCell(count, category) {
-        if (count && count > 0) return '<td class="clickable plain" data-cat="' + escapeHtml(category) + '">' + count + '</td>';
-        return '<td>' + (count || 0) + '</td>';
+    function bucketCell(count, category, hot) {
+        if (count && count > 0) return '<td class="clickable plain' + (hot ? ' hot' : '') + '" data-cat="' + escapeHtml(category) + '">' +
+            Number(count).toLocaleString("en-IN") + '</td>';
+        return '<td class="zero-cell">0</td>';
     }
 
     buckets.forEach(function(bucket) {
@@ -2227,25 +2994,50 @@ function renderBucketTable(bucketSummary) {
         html += bucketCell(row.Total, prefix + "Total");
         html += bucketCell(row.focused, prefix + "focused");
         html += bucketCell(row.open_deals, prefix + "open_deals");
-        html += bucketCell(row.closed_lost, prefix + "closed_lost");
         html += bucketCell(row.closed_won, prefix + "closed_won");
+        html += bucketCell(row.closed_lost, prefix + "closed_lost");
         html += bucketCell(row.last_30, prefix + "last_30");
         html += bucketCell(row.days_31_60, prefix + "days_31_60");
         html += bucketCell(row.days_60_plus, prefix + "days_60_plus");
-        html += bucketCell(row.non_touched, prefix + "non_touched");
+        html += bucketCell(row.non_touched, prefix + "non_touched", row.Total && row.non_touched / row.Total > 0.6);
         html += bucketCell(row.lost_nf, prefix + "lost_nf");
         html += '</tr>';
 
         Object.keys(grand).forEach(function(key) { grand[key] += Number(row[key] || 0); });
     });
 
-    html += '<tr class="grand-total"><td class="row-label">Grand Total</td>' +
-        '<td>' + grand.Total + '</td><td>' + grand.focused + '</td><td>' + grand.open_deals + '</td><td>' + grand.closed_lost + '</td><td>' +
-        grand.closed_won + '</td><td>' + grand.last_30 + '</td>' +
-        '<td>' + grand.days_31_60 + '</td><td>' + grand.days_60_plus + '</td>' +
-        '<td>' + grand.non_touched + '</td><td>' + grand.lost_nf + '</td></tr>';
+    var f = function(v) { return Number(v).toLocaleString("en-IN"); };
+    html += '<tr class="grand-total"><td class="row-label">' + (hiding ? 'Total (without No Bucket)' : 'Total') + '</td>' +
+        '<td>' + f(grand.Total) + '</td><td>' + f(grand.focused) + '</td><td>' + f(grand.open_deals) + '</td><td>' + f(grand.closed_won) + '</td><td>' +
+        f(grand.closed_lost) + '</td><td>' + f(grand.last_30) + '</td>' +
+        '<td>' + f(grand.days_31_60) + '</td><td>' + f(grand.days_60_plus) + '</td>' +
+        '<td>' + f(grand.non_touched) + '</td><td>' + f(grand.lost_nf) + '</td></tr>';
 
     return html + '</tbody></table></div>';
+}
+
+
+function isNoBucketName(name) {
+    return /^\(?(no bucket|blank)\)?$/i.test(String(name || "").trim());
+}
+
+
+function toggleNoBucket() {
+    showNoBucket = !showNoBucket;
+    var wrap = document.getElementById("bucketWrap");
+    if (wrap && lastBucketSummary) wrap.innerHTML = renderBucketTable(lastBucketSummary);
+    updateNoBucketButton();
+    attachDrilldownHandlers();
+}
+
+
+function updateNoBucketButton() {
+    var btn = document.getElementById("nbBtn");
+    if (!btn || !lastBucketSummary) return;
+    var key = Object.keys(lastBucketSummary).filter(isNoBucketName)[0];
+    if (!key) { btn.style.display = "none"; return; }
+    btn.style.display = "";
+    btn.innerText = showNoBucket ? "Hide No Bucket" : "Show No Bucket (" + Number(lastBucketSummary[key].Total || 0).toLocaleString("en-IN") + " accounts)";
 }
 
 
@@ -2255,25 +3047,29 @@ function renderBucketTable(bucketSummary) {
  * "Others": achievement (Achieved card rules) that doesn't belong to any sales team,
  * e.g. deals owned by other users, or GIST HQ deals whose Gist Account Owner has no team.
  */
-/* Personal view: an "Others" row only when the user has no sales team row of their own */
-function othersInScope(ownerNames) {
-    return teamRowsInScope(ownerNames, currentGistSelection()).length === 0;
+function othersInScope(ownerNames, mode) {
+    if (mode === "all" || mode === "others") return true;
+    return ownerNames.length > 1 || ownerNames.some(isGistHqName);
 }
 
 
-function othersDealMatches(ctx, ownerNames) {
-    if (teamIndexForDeal(ctx) !== -1) return false;
+/* a deal belongs to "Others" when its team row is not one of the rows on screen */
+function othersDealMatches(ctx, ownerNames, scopeIndices, mode) {
+    var index = teamIndexForDeal(ctx);
+    if (index !== -1 && (scopeIndices || []).indexOf(index) !== -1) return false;
+    if (mode === "all") return true;
+    if (mode === "others") return !isAllowedOwnerName(ctx.dealOwnerName);
     if (ownerNames.length === ALLOWED_ACCOUNT_OWNERS.length) return true;   // All Owners: any user
     return ownerNames.some(function(n) { return n.trim().toLowerCase() === ctx.dealOwnerName.trim().toLowerCase(); });
 }
 
 
-function computeOthers(live, ownerNames, gistSelection) {
+function computeOthers(live, ownerNames, gistSelection, scopeIndices, mode) {
     var o = { achievedFY: 0, achieved: {}, who: {} };
     QUARTERS.forEach(function(q) { o.achieved[q] = 0; });
     live.deals.forEach(function(deal) {
         var ctx = dealContext(deal, live, ALL_QUARTERS, gistSelection, true);
-        if (!ctx || !cardStageMatch(ctx, "achieved") || !othersDealMatches(ctx, ownerNames)) return;
+        if (!ctx || !cardStageMatch(ctx, "achieved") || !othersDealMatches(ctx, ownerNames, scopeIndices, mode)) return;
         o.achievedFY += ctx.amount;
         o.achieved[ctx.dateQuarters.actual] += ctx.amount;
         var who = isGistHqName(ctx.dealOwnerName) && ctx.account && ctx.account.gistNames.length
@@ -2284,21 +3080,22 @@ function computeOthers(live, ownerNames, gistSelection) {
 }
 
 
-function renderTeamTable(teams, live, ownerNames, gistSelection, selectedQuarter) {
+function renderTeamTable(teams, live, ownerNames, gistSelection, selectedQuarter, mode) {
 
     var wrap = document.getElementById("teamTargetWrap");
     if (!wrap) return;
 
-    var rows = teamRowsInScope(ownerNames, gistSelection);
-    var showOthers = othersInScope(ownerNames);
-    var others = showOthers ? computeOthers(live, ownerNames, gistSelection) : null;
+    var rows = teamRowsInScope(ownerNames, gistSelection, mode);
+    var scopeIndices = rows.map(function(item) { return item.index; });
+    var showOthers = othersInScope(ownerNames, mode);
+    var others = showOthers ? computeOthers(live, ownerNames, gistSelection, scopeIndices, mode) : null;
 
     // Accounts behind each team: same population as the Total Accounts card
-    var ownerSet = ownerSetFromNames(ownerNames, live).set;
+    var ownerSet = resolveOwnerScope({ names: ownerNames, mode: mode }, live).set;
     var teamAccounts = SALES_TEAM_TARGETS.map(function() { return 0; });
     var otherAccounts = 0;
     filterAccounts(live, ownerSet, gistSelection).forEach(function(a) {
-        if (a.teamIndex >= 0) teamAccounts[a.teamIndex]++;
+        if (a.teamIndex >= 0 && scopeIndices.indexOf(a.teamIndex) !== -1) teamAccounts[a.teamIndex]++;
         else otherAccounts++;
     });
 
@@ -2310,17 +3107,49 @@ function renderTeamTable(teams, live, ownerNames, gistSelection, selectedQuarter
 
     var single = selectedQuarter !== ALL_QUARTERS;
     var nowQuarter = currentFyQuarter();
+    var today = new Date();
+    var inFy = today >= FY_START && today <= FY_END;
+    var nowIndex = inFy ? QUARTERS.indexOf(nowQuarter) : (today > FY_END ? 4 : -1);
+    var fyElapsed = periodElapsed(ALL_QUARTERS);
+
+    /* Expected share of a quarter's target by today: 1 for past quarters, the elapsed part for the current one */
+    function quarterExpected(q) {
+        var i = QUARTERS.indexOf(q);
+        if (i < nowIndex) return 1;
+        if (i === nowIndex) return periodElapsed(q);
+        return null;   // upcoming
+    }
+
+    function progressCell(achieved, target) {
+        if (!target) return '<td class="prog"><span class="small">No target</span></td>';
+        var share = achieved / target;
+        var color = share >= fyElapsed ? "#0f8a5f" : share >= fyElapsed * 0.8 ? "#e0a23a" : "#c0392b";
+        return '<td class="prog">' + barHtml(share * 100, color, fyElapsed * 100) +
+            '<span class="small" style="margin-top:4px">' + (percentText(achieved, target) || "0%") + ' &middot; pace ' + Math.round(fyElapsed * 100) + '%</span></td>';
+    }
+
+    function quarterCell(achieved, target, q, category) {
+        var exp = quarterExpected(q);
+        var cls = 'q-cell' + (q === nowQuarter && inFy ? ' cur' : '');
+        if (exp === null && !achieved) {
+            return '<td class="' + cls + '"><span class="tagw neutral">Upcoming</span><span class="small">target ' + (target ? formatLakh(target) : '-') + '</span></td>';
+        }
+        var click = achieved && category ? ' clickable" data-cat="' + category : '';
+        return '<td class="' + cls + click + '"><span class="big">' + formatLakh(achieved) + '</span>' +
+            '<span class="small">of ' + (target ? formatLakh(target) : '-') + '</span>' +
+            (target ? paceBadge(achieved, target, exp === null ? 1 : exp) : '<span class="pct none">No target</span>') + '</td>';
+    }
 
     var html = '<div class="table-scroll"><table class="team-table"><thead><tr>';
-    html += '<th style="text-align:left;">Sales Manager</th><th>FY Target</th>';
+    html += '<th style="text-align:left;">Sales team</th><th>FY target</th>';
 
     if (single) {
-        html += '<th>' + selectedQuarter + ' Target</th><th>' + selectedQuarter + ' Achieved</th><th>Achv %</th>';
+        html += '<th>' + selectedQuarter + ' target</th><th>' + selectedQuarter + ' achieved</th><th>Achv %</th>';
     } else {
-        html += '<th>FY Achieved</th><th>Achv %</th>';
+        html += '<th>FY achieved</th><th>Progress (line = pace)</th>';
         QUARTERS.forEach(function(q) {
-            html += '<th' + (q === nowQuarter ? ' class="current-q"' : '') + '>' + q +
-                '<br><span style="font-weight:400;font-size:11px;">Achieved / Target</span></th>';
+            html += '<th' + (q === nowQuarter && inFy ? ' class="current-q"' : '') + '>' + q + (q === nowQuarter && inFy ? ' &middot; current' : '') +
+                '<br><span style="font-weight:400;font-size:11px;">' + QUARTER_INFO[q].range.replace(/ \d{4}$/, "") + '</span></th>';
         });
     }
 
@@ -2346,17 +3175,12 @@ function renderTeamTable(teams, live, ownerNames, gistSelection, selectedQuarter
             var qa = t.achieved[selectedQuarter];
             html += '<td>' + formatLakh(qt) + '</td>';
             html += teamAmountCell(qa, "team:" + idx + ":" + selectedQuarter + ":achieved");
-            html += '<td>' + pctBadge(qa, qt) + '</td>';
+            html += '<td>' + paceBadge(qa, qt, periodElapsed(selectedQuarter)) + '</td>';
         } else {
             html += teamAmountCell(fyAchieved, "team:" + idx + ":FY:achieved");
-            html += '<td>' + pctBadge(fyAchieved, teamFyTarget(row)) + '</td>';
+            html += progressCell(fyAchieved, teamFyTarget(row));
             QUARTERS.forEach(function(q) {
-                var target = teamQuarterTarget(row, q);
-                var achieved = t.achieved[q];
-                html += '<td class="q-cell' + (achieved ? ' clickable' : '') + '"' +
-                    (achieved ? ' data-cat="team:' + idx + ':' + q + ':achieved"' : '') + '>' +
-                    '<span class="big">' + formatLakh(achieved) + '</span>' +
-                    '<span class="small">of ' + formatLakh(target) + '</span>' + pctBadge(achieved, target) + '</td>';
+                html += quarterCell(t.achieved[q], teamQuarterTarget(row, q), q, "team:" + idx + ":" + q + ":achieved");
             });
         }
 
@@ -2373,21 +3197,22 @@ function renderTeamTable(teams, live, ownerNames, gistSelection, selectedQuarter
 
     if (showOthers) {
         var whoList = Object.keys(others.who).sort();
-        html += '<tr><td class="row-label">Others<span class="sub">' + accountsLabel(otherAccounts) + ' &middot; ' +
-            escapeHtml(whoList.length ? whoList.slice(0, 4).join("; ") + (whoList.length > 4 ? " and " + (whoList.length - 4) + " more" : "") : "no achievement") +
+        html += '<tr><td class="row-label" title="' + escapeHtml(whoList.join("; ")) + '">Others<span class="sub">' + accountsLabel(otherAccounts) + ' &middot; ' +
+            escapeHtml(whoList.length ? whoList.slice(0, 2).join("; ") + (whoList.length > 2 ? " +" + (whoList.length - 2) + " more" : "") : "no achievement") +
             '</span></td>';
-        html += '<td>' + formatLakh(0) + '</td>';
+        html += '<td>-</td>';
         if (single) {
-            html += '<td>' + formatLakh(0) + '</td>';
+            html += '<td>-</td>';
             html += teamAmountCell(others.achieved[selectedQuarter], "team:others:" + selectedQuarter + ":achieved");
-            html += '<td>' + pctBadge(others.achieved[selectedQuarter], 0) + '</td>';
+            html += '<td><span class="pct none">No target</span></td>';
         } else {
             html += teamAmountCell(others.achievedFY, "team:others:FY:achieved");
-            html += '<td>' + pctBadge(others.achievedFY, 0) + '</td>';
+            html += '<td class="prog"><span class="small">No target</span></td>';
             QUARTERS.forEach(function(q) {
                 var a = others.achieved[q];
+                var upcoming = quarterExpected(q) === null && !a;
                 html += '<td class="q-cell' + (a ? ' clickable' : '') + '"' + (a ? ' data-cat="team:others:' + q + ':achieved"' : '') + '>' +
-                    '<span class="big">' + formatLakh(a) + '</span><span class="small">of ' + formatLakh(0) + '</span>' + pctBadge(a, 0) + '</td>';
+                    (upcoming ? '<span class="small">-</span>' : '<span class="big">' + formatLakh(a) + '</span>') + '</td>';
             });
         }
         html += '</tr>';
@@ -2401,13 +3226,11 @@ function renderTeamTable(teams, live, ownerNames, gistSelection, selectedQuarter
         if (single) {
             html += '<td>' + formatLakh(total.qTarget[selectedQuarter]) + '</td><td>' +
                 formatLakh(total.qAchieved[selectedQuarter]) + '</td><td>' +
-                pctBadge(total.qAchieved[selectedQuarter], total.qTarget[selectedQuarter]) + '</td>';
+                paceBadge(total.qAchieved[selectedQuarter], total.qTarget[selectedQuarter], periodElapsed(selectedQuarter)) + '</td>';
         } else {
-            html += '<td>' + formatLakh(total.fyAchieved) + '</td><td>' + pctBadge(total.fyAchieved, total.fy) + '</td>';
+            html += '<td>' + formatLakh(total.fyAchieved) + '</td>' + progressCell(total.fyAchieved, total.fy);
             QUARTERS.forEach(function(q) {
-                html += '<td class="q-cell"><span class="big">' + formatLakh(total.qAchieved[q]) + '</span>' +
-                    '<span class="small">of ' + formatLakh(total.qTarget[q]) + '</span>' +
-                    pctBadge(total.qAchieved[q], total.qTarget[q]) + '</td>';
+                html += quarterCell(total.qAchieved[q], total.qTarget[q], q, "");
             });
         }
         html += '</tr>';
@@ -2415,10 +3238,10 @@ function renderTeamTable(teams, live, ownerNames, gistSelection, selectedQuarter
 
     html += '</tbody></table></div>';
 
-    html += '<div class="data-source">Achieved uses the Achieved card rules: deal owner, Closed Won stages, Deal Type New, ' +
+    aboutNotes.team = 'Target vs achievement uses the Achieved card rules: deal owner, Closed Won stages, Deal Type New, ' +
         'Deal Year ' + FY_FILTER + ' and Actual Order Date in ' + FY_LONG_LABEL + ' (the quarter comes from the Actual Order Date). ' +
-        GIST_HQ_OWNER_NAME + ' deals are split into teams by the account\'s Gist Account Owner. The account count under each ' +
-        'team uses the same accounts as the Total Accounts card, so the teams plus Others add up to it.</div>';
+        GIST_HQ_OWNER_NAME + ' deals are split into teams by the account\'s Gist Account Owner. Badges compare with the pace: ' +
+        'green when the achieved share is at or above the share of the period that has passed.';
 
     var mismatched = rows.filter(function(item) {
         var sum = QUARTERS.reduce(function(t, q) { return t + teamQuarterTarget(item.row, q); }, 0);
@@ -2438,10 +3261,7 @@ function renderTeamTable(teams, live, ownerNames, gistSelection, selectedQuarter
         return !SALES_TEAM_TARGETS.some(function(row) { return gistNameMatchesKeywords(name, row.gist); });
     });
 
-    if (unmatched.length && ownerNames.some(isGistHqName)) {
-        html += '<div class="data-source">Gist Account Owners without a team target (not in this table): ' +
-            unmatched.map(escapeHtml).join(", ") + '.</div>';
-    }
+    dataFix.unmatchedGist = unmatched;
 
     var emptyTeams = rows.filter(function(item) {
         return teamFyTarget(item.row) > 0 && !teamAccounts[item.index];
@@ -2487,98 +3307,122 @@ function lakhCell(bucket, category, extraClass, showAccounts) {
 }
 
 
+function toggleMonthBreakdown(event) {
+    if (event) event.stopPropagation();
+    ebMonthsExpanded = !ebMonthsExpanded;
+    if (ebLastArgs) {
+        renderExpectedBusiness.apply(null, ebLastArgs);
+        attachDrilldownHandlers();
+    }
+}
+
+
 function renderExpectedBusiness(m, live, targets, missingOwners) {
 
     var wrap = document.getElementById("expectedBusinessWrap");
     if (!wrap) return;
 
-    var notes = dataSourceNotes(m, live, missingOwners);
+    ebLastArgs = [m, live, targets, missingOwners];
 
-    if (m.plans.length === 0) {
-        wrap.innerHTML = '<div class="loading">No expected business deals with a Plan for the selected filters.</div>' + notes;
+    renderDataNotes(m, live, missingOwners);
+
+    if (m.plans.length === 0 && !(m.noDate && m.noDate.count)) {
+        wrap.innerHTML = '<div class="loading">No open deals for the selected filters.</div>';
         return;
     }
-
-    var grandExpected = { amount_lakh: 0, count: 0 };
-    m.plans.forEach(function(plan) {
-        grandExpected.amount_lakh += m.planTotals[plan].amount_lakh;
-        grandExpected.count += m.planTotals[plan].count;
-    });
 
     var grandPipeline = { amount_lakh: 0, count: 0 };
     m.quarters.forEach(function(q) {
         grandPipeline.amount_lakh += m.pipelineByQuarter[q].amount_lakh;
         grandPipeline.count += m.pipelineByQuarter[q].count;
     });
-
     var pipelineAccountCount = Object.keys(m.pipelineTableAccounts).length;
 
-    var html = '<div class="eb-summary">';
+    var today = new Date();
+    var nowQ = currentFyQuarter();
+    var inFy = today >= FY_START && today <= FY_END;
+    var nowIndex = inFy ? QUARTERS.indexOf(nowQ) : (today > FY_END ? 4 : -1);
 
-
-    html += '<div class="eb-tile" style="border-left-color:#d97706;"><span class="label">Pipeline (by account owner)</span>' +
-        '<span class="value">' + formatLakh(grandPipeline.amount_lakh) + '</span>' +
-        '<span class="sub">' + accountsLabel(pipelineAccountCount) + '</span></div>';
-
-    m.plans.forEach(function(plan, i) {
-        var total = m.planTotals[plan];
-        var share = grandExpected.amount_lakh ? Math.round((total.amount_lakh / grandExpected.amount_lakh) * 100) : 0;
-        html += '<div class="eb-tile" style="border-left-color:' + planColor(plan, i) + ';">' +
-            '<span class="label">' + escapeHtml(plan) + '</span>' +
-            '<span class="value">' + formatLakh(total.amount_lakh) + '</span>' +
-            '<span class="sub">' + total.count + ' deals, ' + share + '% of total</span></div>';
-    });
-
-    html += '</div>';
-
-    html += '<div class="table-scroll"><table class="eb-table"><thead><tr><th style="text-align:left;">Quarter</th>';
+    var html = '<div class="table-scroll"><table class="eb-table"><thead><tr><th style="text-align:left;">Quarter' +
+        '<button class="expand-btn" onclick="toggleMonthBreakdown(event)">' +
+        (ebMonthsExpanded ? "Hide months" : "Show months") + '</button></th>';
     m.plans.forEach(function(plan, i) {
         html += '<th><span class="plan-dot" style="background:' + planColor(plan, i) + ';"></span>' + escapeHtml(plan) + '</th>';
     });
-    html += '<th>Pipeline (by account owner)</th><th class="mix-col">Plan Mix</th></tr></thead><tbody>';
+    html += '<th>Total pipeline</th><th>Target</th><th class="mix-col">Plan mix</th></tr></thead><tbody>';
+
+    function mixCell(row) {
+        var rowTotal = 0;
+        m.plans.forEach(function(plan) { if (row[plan]) rowTotal += row[plan].amount_lakh; });
+        var out = '<td class="mix-col"><div class="mix-bar">';
+        m.plans.forEach(function(plan, i) {
+            var cell = row[plan];
+            if (!cell || !rowTotal || cell.amount_lakh <= 0) return;
+            var pct = (cell.amount_lakh / rowTotal) * 100;
+            out += '<span style="width:' + pct.toFixed(1) + '%;background:' + planColor(plan, i) + ';" title="' +
+                escapeHtml(plan) + ': ' + cell.amount_lakh.toFixed(2) + ' L"></span>';
+        });
+        return out + '</div></td>';
+    }
+
+    function targetCell(target, pipeline, qIndex) {
+        var sub = "";
+        if (qIndex < nowIndex) {
+            sub = pipeline > 0 ? '<span class="small" style="color:#b45309">quarter over: update these dates</span>' : '<span class="small">quarter over</span>';
+        } else if (target > 0) {
+            sub = '<span class="small">pipeline ' + (pipeline / target).toFixed(1) + '&times; target</span>';
+        }
+        return '<td>' + (target ? formatLakh(target) : '-') + sub + '</td>';
+    }
 
     m.quarters.forEach(function(quarter) {
 
-        var rowTotal = { amount_lakh: 0, count: 0 };
-        m.plans.forEach(function(plan) {
-            var cell = m.matrix[quarter][plan];
-            if (!cell) return;
-            rowTotal.amount_lakh += cell.amount_lakh;
-            rowTotal.count += cell.count;
-        });
-
-        html += '<tr><td class="row-label">' + quarter + ' (Target = ' + formatLakh(targets[quarter]) + ')' +
+        var qi = QUARTERS.indexOf(quarter);
+        var isNow = qi === nowIndex;
+        html += '<tr' + (isNow ? ' class="cur-row"' : '') + '><td class="row-label">' + quarter +
+            (isNow ? ' <span class="tagw good">current</span>' : '') +
             '<span class="sub">' + QUARTER_INFO[quarter].range + '</span></td>';
 
         m.plans.forEach(function(plan) {
             html += lakhCell(m.matrix[quarter][plan], "qp:" + encodeURIComponent(quarter) + ":" + encodeURIComponent(plan));
         });
 
-        html += lakhCell(m.pipelineByQuarter[quarter], "quarter_pipeline:" + encodeURIComponent(quarter), null, true);
+        html += lakhCell(m.pipelineByQuarter[quarter], "quarter_pipeline:" + encodeURIComponent(quarter), "total-col", true);
+        html += targetCell(targets[quarter], m.pipelineByQuarter[quarter].amount_lakh, qi);
+        html += mixCell(m.matrix[quarter]) + '</tr>';
 
-        html += '<td class="mix-col"><div class="mix-bar">';
-        m.plans.forEach(function(plan, i) {
-            var cell = m.matrix[quarter][plan];
-            if (!cell || !rowTotal.amount_lakh || cell.amount_lakh <= 0) return;
-            var pct = (cell.amount_lakh / rowTotal.amount_lakh) * 100;
-            html += '<span style="width:' + pct.toFixed(1) + '%;background:' + planColor(plan, i) + ';" title="' +
-                escapeHtml(plan) + ': ' + cell.amount_lakh.toFixed(2) + ' L"></span>';
-        });
-        html += '</div></td></tr>';
+        if (ebMonthsExpanded) {
+            monthsOfQuarter(quarter).forEach(function(mk) {
+                html += '<tr class="sub-row"><td class="row-label">' + monthLabel(mk) +
+                    '<span class="sub">' + monthRangeLabel(mk) + '</span></td>';
+                m.plans.forEach(function(plan) {
+                    html += lakhCell(m.monthMatrix[mk][plan], "mp:" + encodeURIComponent(mk) + ":" + encodeURIComponent(plan));
+                });
+                html += lakhCell(m.pipelineByMonth[mk], "month_pipeline:" + encodeURIComponent(mk), "total-col", true);
+                html += '<td><span class="small">' + (targets[quarter] ? formatLakh(targets[quarter] / 3) : '-') + '</span></td>';
+                html += mixCell(m.monthMatrix[mk]) + '</tr>';
+            });
+        }
     });
+
+    var nd = m.noDate || { amount_lakh: 0, count: 0 };
+    if (nd.count) {
+        html += '<tr class="nodate-row"><td class="row-label">No date / outside FY<span class="sub" style="color:#9a6a1c">' +
+            'fix Expected Order Date in CRM</span></td>' +
+            '<td colspan="' + m.plans.length + '">-</td>' +
+            '<td class="amount-cell clickable" data-cat="nodate_pipeline"><span class="big">' + formatLakh(nd.amount_lakh) + '</span>' +
+            '<span class="small">' + nd.count + (nd.count === 1 ? ' deal' : ' deals') + '</span></td><td></td><td class="mix-col"></td></tr>';
+    }
 
     if (m.quarters.length > 1) {
         var fyTarget = m.quarters.reduce(function(sum, q) { return sum + targets[q]; }, 0);
-        html += '<tr class="grand-total"><td class="row-label">Grand Total (Target = ' + formatLakh(fyTarget) + ')</td>';
+        html += '<tr class="grand-total"><td class="row-label">Grand total</td>';
         m.plans.forEach(function(plan) { html += '<td>' + formatLakh(m.planTotals[plan].amount_lakh) + '</td>'; });
-        html += '<td>' + formatLakh(grandPipeline.amount_lakh) + ' (' + accountsLabel(pipelineAccountCount) + ')</td>';
-        html += '<td class="mix-col"></td></tr>';
+        html += '<td>' + formatLakh(grandPipeline.amount_lakh) + '<span class="small">' + accountsLabel(pipelineAccountCount) + '</span></td>';
+        html += '<td>' + (fyTarget ? formatLakh(fyTarget) : '-') + '</td><td class="mix-col"></td></tr>';
     }
 
     html += '</tbody></table></div>';
-    html += '<div class="data-source">Pipeline here counts open deals on accounts owned by the selected owner, whoever logged the ' +
-        'deal. The Current Pipeline card at the top is stricter: the deal owner must also own the account, so the two can differ.</div>';
-    html += notes;
 
     wrap.innerHTML = html;
 }
@@ -2590,7 +3434,11 @@ function dataSourceNotes(m, live, missingOwners) {
 
     var html = '<div class="data-source">' + live.deals.length + ' deals loaded, ' + live.fyDealCount +
         ' with Deal Year ' + FY_FILTER + ' and Deal Type ' + escapeHtml(DEAL_TYPE_VALUES.join(" / ")) +
-        '. Renewal Notice stages are left out. Knimbus Default is left out of this table, the Stage-wise funnel and the Current Pipeline card. Fields used: Amount = ' +
+        '. Renewal check: ' + (live.renewalLeftOut || 0) + ' ' + FY_FILTER + ' deals left out as renewals' +
+        (function() { var r = live.renewalByField || {}; var k = Object.keys(r);
+            return k.length ? ' (' + k.map(function(x) { return escapeHtml(x) + ': ' + r[x]; }).join(", ") + ')' : ''; })() +
+        '; Type fields checked: ' + ((fieldInfo.renewalFields || []).map(function(o) { return escapeHtml(o.label) + ' (' + escapeHtml(o.api) + ')'; }).join(", ") || 'none found') +
+        '. Renewal deals (Deal Type, deal name or stage containing "Renewal") and Renewal Notice stages are left out. Knimbus Default is left out of this table, the Stage-wise funnel and the Current Pipeline card. Fields used: Amount = ' +
         escapeHtml(f.amount.label) + ' (' + escapeHtml(f.amount.api) + ', read as ' + amountUnitInUse +
         '), Plan = ' + escapeHtml(f.plan.label) + ' (' + escapeHtml(f.plan.api) +
         '), Product = ' + escapeHtml(f.product.label) + ' (' + escapeHtml(f.product.api) +
@@ -2628,6 +3476,14 @@ function dataSourceNotes(m, live, missingOwners) {
         warnings.push('No ' + FY_FILTER + ' deal has Deal Type ' + escapeHtml(DEAL_TYPE_VALUES.join(" / ")) +
             '. Check the exact picklist value and update <code>DEAL_TYPE_VALUES</code>.');
     }
+    if (live.mislabelledRenewals && live.mislabelledRenewals.length) {
+        var mr = live.mislabelledRenewals;
+        warnings.push(mr.length + ' ' + FY_FILTER + ' deal' + (mr.length === 1 ? ' has' : 's have') + ' Deal Type ' +
+            escapeHtml(DEAL_TYPE_VALUES.join(" / ")) + ' but look like renewals (the word "Renewal" in the deal name), ' +
+            'so they are left out. Please correct their Deal Type in Zoho: ' +
+            mr.slice(0, 15).map(function(d) { return '<b>' + escapeHtml(d.name) + '</b>' + (d.account ? ' (' + escapeHtml(d.account) + ')' : ''); }).join(", ") +
+            (mr.length > 15 ? ' and ' + (mr.length - 15) + ' more' : '') + '.');
+    }
     if (live.deals.length > 0 && live.yearDealCount === 0) {
         warnings.push('No deal has Deal Year ' + FY_FILTER + '. Set <code>DEAL_FIELDS.year</code> to your Deal Year API name.');
     }
@@ -2654,9 +3510,66 @@ function dataSourceNotes(m, live, missingOwners) {
             'to the API name of your Plan field.');
     }
 
-    warnings.forEach(function(w) { html += '<div class="warn-note">' + w + '</div>'; });
+    return { about: html, warnings: warnings };
+}
 
-    return html;
+
+/* "Data to fix in Zoho" list and the folded "About this data" notes */
+function renderDataNotes(m, live, missingOwners) {
+
+    var notes = dataSourceNotes(m, live, missingOwners);
+    var items = notes.warnings.slice();
+
+    // Same person typed two ways in the Gist Account Owner field (one name starts the other)
+    var names = live.gistValues.filter(function(n) { return n !== GIST_NOT_ASSIGNED; });
+    var pairs = [];
+    names.forEach(function(a) {
+        names.forEach(function(b) {
+            var ka = gistKey(a), kb = gistKey(b);
+            if (a !== b && ka.length >= 6 && kb.length > ka.length && kb.indexOf(ka) === 0) pairs.push('"' + a + '" and "' + b + '"');
+        });
+    });
+    if (pairs.length) {
+        items.push('<b>Same person, two spellings</b> in ' + escapeHtml(fieldInfo.gist.label) + ': ' + pairs.map(escapeHtml).join("; ") +
+            '. Merge them so their numbers are not split.');
+    }
+
+    if (dataFix.unmatchedGist && dataFix.unmatchedGist.length) {
+        items.push('<b>' + dataFix.unmatchedGist.length + ' Gist Account Owner values</b> have no team target: ' +
+            dataFix.unmatchedGist.map(escapeHtml).join(", ") + '. Their GIST HQ deals count under "Others".');
+    }
+
+    var noPlan = m.planTotals["No Plan"];
+    if (noPlan && noPlan.count) {
+        items.push('<b>' + noPlan.count + (noPlan.count === 1 ? ' open deal has' : ' open deals have') + ' no Plan</b> (' +
+            escapeHtml(fieldInfo.plan.label) + '), worth ' + formatLakh(noPlan.amount_lakh) + '. They show in the "No Plan" column.');
+    }
+
+    if (live.internationalCount) {
+        items.push('<b>' + live.internationalCount + ' international accounts</b> are converted at a fixed ' + USD_TO_INR +
+            ' per USD (USD_TO_INR at the top of the widget), not each deal\'s exchange rate.');
+    }
+
+    var fix = document.getElementById("dataFixWrap");
+    if (fix) {
+        fix.innerHTML = items.length ? '<ul class="fix-list">' + items.map(function(i) { return '<li>' + i + '</li>'; }).join("") + '</ul>'
+            : '<div class="data-source">Nothing to fix for this selection.</div>';
+    }
+
+    var about = document.getElementById("aboutWrap");
+    if (about) {
+        about.innerHTML = notes.about +
+            '<div class="data-source">Total pipeline and the Quarter x Plan table count open deals on accounts owned by the selected owner, ' +
+            'whoever logged the deal. Focused pipeline is stricter: the deal owner must also own the account, and the account must be focused. ' +
+            'Deals with "' + EXCLUDED_DEAL_NAME_WORDS.join('" or "') + '" in the name are left out of the cards, the table and the stage chart.</div>' +
+            (aboutNotes.team ? '<div class="data-source">' + aboutNotes.team + '</div>' : '') +
+            '<div class="data-source">Bucket-wise activity: accounts with a Deal Type New deal. Open deals, Closed Lost and Closed Won count accounts ' +
+            'with a Deal Year ' + FY_FILTER + ' deal in that stage. Calls are measured from today. Last 30 + 31-60 + 60+ + Not touched + ' +
+            'Lost, no follow-up = Total.</div>' +
+            '<div class="data-source">Pipeline by stage counts deals and leaves out ' + EXCLUDED_PRODUCTS.join(", ") +
+            ' and the Renewal Notice stages. The Account Owner Summary counts accounts and includes ' + EXCLUDED_PRODUCTS.join(", ") + '.</div>' +
+            '<div class="data-source">Widget version: ' + escapeHtml(WIDGET_VERSION) + '</div>';
+    }
 }
 
 
@@ -2681,47 +3594,56 @@ function renderStageFunnel(m) {
     var wrap = document.getElementById("stageFunnelWrap");
     if (!wrap) return;
 
-    // Always the nine stage groups, in the order set in STAGE_GROUPS
-    var groups = STAGE_GROUPS.map(function(g) { return g.name; });
     var empty = { amount_lakh: 0, count: 0, accounts: {} };
-
     function totalsFor(group) { return m.groupTotals[group] || empty; }
 
-    var maxAmount = Math.max.apply(null, groups.map(function(g) { return totalsFor(g).amount_lakh; }));
-    var maxCount = Math.max.apply(null, groups.map(function(g) { return totalsFor(g).count; }));
+    // Open stages as bars; Closed Won / Closed Lost as two cards below
+    var all = STAGE_GROUPS.map(function(g) { return g.name; });
+    var open = all.filter(function(g) { return g !== "Closed Won" && g !== "Closed Lost"; });
+    var maxAmount = Math.max.apply(null, open.map(function(g) { return totalsFor(g).amount_lakh; }).concat([0]));
+    var maxCount = Math.max.apply(null, open.map(function(g) { return totalsFor(g).count; }).concat([0]));
     var useAmount = maxAmount > 0;
 
-    var totalAmount = 0;
-    var totalCount = 0;
+    var totalAmount = 0, totalCount = 0, totalAccounts = {};
     var html = '<div class="funnel">';
 
-    groups.forEach(function(group, i) {
-
+    open.forEach(function(group, i) {
         var t = totalsFor(group);
         var ratio = useAmount ? t.amount_lakh / maxAmount : (maxCount ? t.count / maxCount : 0);
-        var width = t.count ? Math.max(3, Math.round(ratio * 100)) : 0;
+        var width = t.count ? Math.max(1.5, ratio * 100) : 0;
         var sub = groupSubLabel(group);
-
         totalAmount += t.amount_lakh;
         totalCount += t.count;
+        Object.keys(t.accounts).forEach(function(k) { totalAccounts[k] = true; });
 
         html += '<div class="funnel-row' + (t.count ? ' clickable" data-cat="stage:' + escapeHtml(encodeURIComponent(group)) +
                 '" title="Click to see accounts"' : '"') + '>' +
             '<div class="funnel-stage">' + (i + 1) + '. ' + escapeHtml(group) +
                 (sub ? '<span class="sub">' + escapeHtml(sub) + '</span>' : '') + '</div>' +
-            '<div class="funnel-track"><div class="funnel-bar" style="width:' + width + '%;background:' + stageColor(group, i) + ';"></div></div>' +
-            '<div class="funnel-value"><span class="big">' + formatLakh(t.amount_lakh) + '</span>' +
-            '<span class="small">' + t.count + (t.count === 1 ? ' deal' : ' deals') + ', ' +
-            accountsLabel(Object.keys(t.accounts).length) + '</span></div>' +
+            '<div class="funnel-track">' + (t.count ? '<div class="funnel-bar" style="width:' + width.toFixed(1) + '%;background:' + stageColor(group, i) + ';"></div>'
+                : '<span class="zero-txt" style="font-size:12px">no deals</span>') + '</div>' +
+            '<div class="funnel-value"><span class="big' + (t.count ? '' : ' zero-txt') + '">' + formatLakh(t.amount_lakh) + '</span>' +
+            '<span class="small">' + t.count + (t.count === 1 ? ' deal' : ' deals') + '</span></div>' +
             '</div>';
     });
 
-    html += '</div><div class="funnel-total">All stages: <strong>' + formatLakh(totalAmount) + '</strong> across ' +
-        totalCount + ' deals</div>';
-    html += '<div class="data-source">Counts DEALS (the Account Owner Summary counts accounts) and leaves out Knimbus Default ' +
-        'and the Renewal Notice stages, so Closed Won and Closed Lost here are smaller than in that table.</div>';
+    html += '</div><div class="funnel-total"><span><b>Open pipeline</b></span><span></span><span class="v">' + formatLakh(totalAmount) +
+        '<span class="small" style="font-weight:400">' + totalCount + ' deals &middot; ' + accountsLabel(Object.keys(totalAccounts).length) + '</span></span></div>';
 
-    var others = Object.keys(m.groupTotals).filter(function(g) { return groups.indexOf(g) === -1; }).sort();
+    var won = totalsFor("Closed Won"), lost = totalsFor("Closed Lost");
+    var decided = won.amount_lakh + lost.amount_lakh;
+    function closedCard(title, t, cls, group, extra) {
+        return '<div class="card"><div class="card-title"><span>' + title + '</span></div>' +
+            '<div class="card-value ' + cls + (t.count ? ' clickable" data-cat="stage:' + escapeHtml(encodeURIComponent(group)) + '"' : '"') +
+            ' style="font-size:22px">' + formatLakh(t.amount_lakh) + '</div>' +
+            '<div class="card-sub">' + t.count + (t.count === 1 ? ' deal' : ' deals') + ' &middot; ' + accountsLabel(Object.keys(t.accounts).length) +
+            (extra || '') + '</div></div>';
+    }
+    html += '<div class="closed-pair">' +
+        closedCard("Closed Won", won, "achieved", "Closed Won", decided ? ' &middot; win rate ' + Math.round(won.amount_lakh / decided * 100) + '% by value' : '') +
+        closedCard("Closed Lost", lost, "bad", "Closed Lost", "") + '</div>';
+
+    var others = Object.keys(m.groupTotals).filter(function(g) { return all.indexOf(g) === -1; }).sort();
     if (others.length) {
         html += '<div class="data-source">Stages not in this list and not shown: ' + others.map(function(g) {
             return escapeHtml(g) + ' (' + formatLakh(m.groupTotals[g].amount_lakh) + ', ' + m.groupTotals[g].count + (m.groupTotals[g].count === 1 ? ' deal)' : ' deals)');
@@ -2763,12 +3685,12 @@ function ensureGistBreakdown() {
         var set = {};
         if (gistId) set[gistId] = true;
 
-        var names = live.gistValues.filter(function(v) {
+        var names = gistFilterOptions().filter(function(v) {
             return !state.gistSelection.length || state.gistSelection.indexOf(v) !== -1;
         });
 
         state.gistBreakdown = names.map(function(name) {
-            var accounts = gistId ? filterAccounts(live, set, name) : [];
+            var accounts = gistId ? filterAccounts(live, set, [name]) : [];
             var wl = state.wonLost.gist[name] || { won: {}, lost: {} };
             return {
                 name: name,
@@ -2808,7 +3730,7 @@ function renderAccountOwnerSummary() {
             return '<td class="clickable plain" data-cat="' + escapeHtml(category) + '" data-owners="' + escapeHtml(ownerName) + '"' +
                 (gistName ? ' data-gist="' + escapeHtml(gistName) + '"' : '') + '>' + value + '</td>';
         }
-        return '<td>0</td>';
+        return '<td class="zero-cell">0</td>';
     }
 
     function rowValues(stats, won, lost) {
@@ -2822,9 +3744,9 @@ function renderAccountOwnerSummary() {
     }
 
     var html = '<div class="table-scroll"><table><thead><tr>';
-    html += '<th style="text-align:left;">Account Owner</th><th>Total</th><th>Last 30</th>';
-    html += '<th>31-60</th><th>60+</th><th>Touched</th><th>Non-Touched</th><th>Lost - No Follow-up</th><th>Closed Won<br><span style="font-weight:400;font-size:11px;">accounts</span></th>' +
-        '<th>Closed Lost<br><span style="font-weight:400;font-size:11px;">accounts</span></th>';
+    html += '<th style="text-align:left;">Account owner</th><th>Total</th><th>Last 30</th>';
+    html += '<th>31-60</th><th>60+</th><th>Touched</th><th>Not touched</th><th>Lost, no follow-up</th><th>Won<br><span style="font-weight:400;font-size:11px;">accounts</span></th>' +
+        '<th>Lost<br><span style="font-weight:400;font-size:11px;">accounts</span></th>';
     html += '</tr></thead><tbody>';
 
     var grand = {};
@@ -2840,8 +3762,9 @@ function renderAccountOwnerSummary() {
         var isGist = isGistHqName(ownerName);
 
         var gistPersonal = personalScope && personalScope.mode === "gist";
+        if (gistPersonal) isGist = false;
         html += '<tr><td class="row-label">' + escapeHtml(gistPersonal ? personalScope.label : ownerName) +
-            (isGist && !gistPersonal ? '<button class="expand-btn" onclick="toggleGistBreakdown(event)">' +
+            (isGist ? '<button class="expand-btn" onclick="toggleGistBreakdown(event)">' +
                 (aorGistExpanded ? "Hide Gist account owners" : "Show Gist account owners") + '</button>' : '') + '</td>';
         keys.forEach(function(k, i) { html += cell(row[k], ownerName, categories[i]); });
         html += '</tr>';
@@ -2877,9 +3800,8 @@ function renderAccountOwnerSummary() {
     }
 
     html += '</tbody></table></div>';
-    html += '<div class="data-source">Accounts with at least one Deal Type New deal. Closed Won and Closed Lost count ACCOUNTS ' +
-        'with a deal in that stage group (Deal Year ' + FY_FILTER + ', Actual Order Date / Closing Date in the selected period), ' +
-        'including Knimbus Default. The Stage-wise funnel counts DEALS and leaves Knimbus Default out, so its numbers are smaller.</div>';
+    html += '<div class="data-source">Accounts with at least one Deal Type New deal' + (ACCOUNT_SCOPE_FY_ONLY ? ' of Deal Year ' + FY_FILTER + ' (accounts with only a renewal deal this year are left out)' : '') + '. Won and Lost count accounts with a deal in that stage ' +
+        '(Deal Year ' + FY_FILTER + ', in the selected period).</div>';
 
     container.innerHTML = html;
 
@@ -2970,7 +3892,7 @@ function attachDrilldownHandlers() {
         el.onclick = function() {
             var category = el.getAttribute("data-cat");
             if (!category) return;
-            openDrilldown({ names: effectiveOwnerNames(), gist: currentGistSelection(), label: ownersLabel() }, category);
+            openDrilldown({ names: effectiveOwnerNames(), mode: ownerScopeMode(), gist: currentGistSelection(), label: ownersLabel() }, category);
         };
     });
 }
@@ -2998,6 +3920,8 @@ function categoryLabel(category) {
         "aging:days_31_60": "Touched 31-60 Days Ago",
         "aging:days_60_plus": "Touched 60+ Days Ago",
         "won_accounts": "Closed Won Accounts",
+        "all_pipeline": "Total pipeline (by account owner)",
+        "nodate_pipeline": "Open deals without an Expected Order Date in " + FY_LONG_LABEL,
         "lost_accounts": "Closed Lost Accounts"
     };
 
@@ -3008,6 +3932,8 @@ function categoryLabel(category) {
     if (parts[0] === "bucket") return decodeURIComponent(parts[1]) + " - " + parts[2].replace(/_/g, " ");
     if (parts[0] === "qp") return decodeURIComponent(parts[1]) + " " + decodeURIComponent(parts[2]) + " Expected Business";
     if (parts[0] === "quarter_pipeline") return decodeURIComponent(parts[1]) + " Pipeline (by account owner)";
+    if (parts[0] === "mp") return monthLabel(decodeURIComponent(parts[1])) + " " + decodeURIComponent(parts[2]) + " Expected Business";
+    if (parts[0] === "month_pipeline") return monthLabel(decodeURIComponent(parts[1])) + " Pipeline (by account owner)";
     if (parts[0] === "stage") return decodeURIComponent(parts[1]);
     if (parts[0] === "team") {
         var row = parts[1] === "others" ? { team: "Others" } : (SALES_TEAM_TARGETS[Number(parts[1])] || { team: "Team" });
@@ -3037,11 +3963,13 @@ function openDrilldown(scope, category) {
         (isDetail ? " (" + periodLabel(currentQuarterSelection()) + ")" : "");
     body.innerHTML = "Loading...";
 
-    box.classList.toggle("wide", isDetail);
+    box.classList.add("wide");
     positionModal(modal, box);
     modal.classList.add("open");
 
-    var work = isDetail ? runCardDetail(scope, category) : runDrilldown(scope, category).then(renderNameList);
+    var work = isDetail ? runCardDetail(scope, category) : runDrilldown(scope, category).then(function(result) {
+        return result && result.accountIds ? accountListDetail(scope, category, result) : renderNameList(result);
+    });
 
     work
         .then(function(html) {
@@ -3062,6 +3990,44 @@ function positionModal(modal, box) {
     var boxHeight = box.offsetHeight || 400;
     var top = Math.max(10, Math.min(lastClickY - 60, pageHeight - boxHeight - 10));
     box.style.top = top + "px";
+}
+
+
+function filterModalRows(input) {
+    var q = String(input.value || "").toLowerCase();
+    var table = document.getElementById("modalTable");
+    if (!table) return;
+    var shown = 0, rows = table.querySelectorAll("tbody tr");
+    rows.forEach(function(tr) {
+        var hit = tr.textContent.toLowerCase().indexOf(q) !== -1;
+        tr.style.display = hit ? "" : "none";
+        if (hit) shown++;
+    });
+    var c = document.getElementById("modalRowCount");
+    if (c) c.innerText = shown + " of " + rows.length + " rows";
+}
+
+
+/* Visible popup rows to a CSV file that opens in Excel */
+function exportModalCsv() {
+    var table = document.getElementById("modalTable");
+    if (!table) return;
+    var esc = function(v) { return '"' + String(v).replace(/\s+/g, " ").trim().replace(/"/g, '""') + '"'; };
+    var lines = [];
+    table.querySelectorAll("tr").forEach(function(tr) {
+        if (tr.style.display === "none") return;
+        var cells = [];
+        tr.querySelectorAll("th,td").forEach(function(c) { cells.push(esc(c.textContent)); });
+        lines.push(cells.join(","));
+    });
+    var title = (document.getElementById("drilldownTitle").innerText || "records").replace(/[^\w ,()-]+/g, "").slice(0, 80);
+    var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = title + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
 }
 
 
@@ -3101,7 +4067,10 @@ function latestDeal(deals) {
 
 function detailTable(columns, rows, summaryHtml) {
     if (!rows.length) return (summaryHtml || "") + '<div class="modal-empty">No matching records found.</div>';
-    var html = (summaryHtml || "") + '<div class="table-scroll"><table class="detail-table"><thead><tr>';
+    var html = (summaryHtml || "") + '<div class="modal-tools"><input type="search" placeholder="Search account, owner, deal" oninput="filterModalRows(this)">' +
+        '<span class="count" id="modalRowCount">' + rows.length + ' rows</span>' +
+        '<button class="btn-light" onclick="exportModalCsv()">Download Excel (CSV)</button></div>' +
+        '<div class="table-scroll"><table class="detail-table" id="modalTable"><thead><tr>';
     columns.forEach(function(c) { html += '<th class="' + (c.logic ? "logic" : "") + '">' + escapeHtml(c.title) + '</th>'; });
     html += '</tr></thead><tbody>';
     rows.forEach(function(r) {
@@ -3130,18 +4099,20 @@ var CARD_LOGIC = {
 async function runCardDetail(scope, category) {
 
     var live = await loadLiveData();
-    var ownerSet = ownerSetFromNames(scope.names, live).set;
+    var ownerSet = resolveOwnerScope(scope, live).set;
     var gistSelection = scope.gist || [];
     var selectedQuarter = currentQuarterSelection();
 
     // ---- Target ----
     if (category === "target") {
-        var teamRows = teamRowsInScope(scope.names, gistSelection);
+        var teamRows = teamRowsInScope(scope.names || [], gistSelection, scope.mode);
         var rowsT = teamRows.map(function(item) {
             var row = item.row;
             var r = {
                 team: escapeHtml(row.team),
-                matchedBy: escapeHtml((row.owners || []).length ? "Owner: " + row.owners.join(", ") : "Gist Account Owner contains: " + (row.gist || []).join(", ")),
+                matchedBy: escapeHtml(row.international ? "Accounts with Billing Region = International"
+                    : (row.owners || []).length ? "Owner: " + row.owners.join(", ")
+                    : "Gist Account Owner contains: " + (row.gist || []).join(", ")),
                 fy: formatLakh(teamFyTarget(row)),
                 period: formatLakh(teamTarget(row, selectedQuarter))
             };
@@ -3259,47 +4230,9 @@ async function runCardDetail(scope, category) {
         if (category === "untouched" && (lastCall || account.lostOnly)) return;
         if (category === "touched" && (!lastCall || account.lostOnly)) return;
 
-        var newDeals = live.newDealsByAccount[account.id] || [];
-        var fyNewDeals = newDeals.filter(function(d) { return dealFiscalYear(d) === FY_FILTER; });
-        var eb = fyNewDeals.reduce(function(s, d) { return s + dealAmountLakh(d); }, 0);
-        var ref = latestDeal(fyNewDeals.length ? fyNewDeals : newDeals);
-        ebTotal += eb;
-
-        var lostDeals = newDeals.filter(function(d) { return isClosedLostStage(d.Stage); });
-        var lastLost = lostDeals.map(function(d) { return ddParseDate(d[fieldInfo.closingDate.api]); })
-            .filter(Boolean).sort(function(a, b) { return b - a; })[0];
-
-        var status = "Untouched";
-        if (account.lostOnly) {
-            status = "Lost - No Follow-up";
-        } else if (lastCall) {
-            var age = agingOf(lastCall);
-            status = age === "last_30" ? "Touched, last 30 days" : (age === "days_31_60" ? "Touched, 31-60 days" : "Touched, 60+ days");
-        }
-
-        var demoEntry = live.demoQuarters[account.id];
-
-        rowsA.push({
-            sortKey: account.name.toLowerCase(),
-            account: escapeHtml(account.name),
-            focused: account.focused ? "Yes" : "No",
-            focusSet: account.setA && account.setB ? "A + B" : account.setA ? "A (bucket)" : account.setB ? "B (date)" : "—",
-            focusReason: escapeHtml(account.focusReason || ""),
-            demoDate: demoEntry && demoEntry.last ? fmtDate(demoEntry.last.toISOString().slice(0, 10)) : "—",
-            owner: escapeHtml(account.ownerName),
-            gist: escapeHtml(account.gistNames.join(", ") || "—"),
-            bucket: escapeHtml(account.bucket),
-            newDeals: String(newDeals.length),
-            lastCall: lastCall ? fmtDate(lastCall.toISOString().slice(0, 10)) : "—",
-            daysSince: lastCall ? String(Math.floor((now - lastCall) / 86400000)) : "—",
-            status: status,
-            lostDeals: String(lostDeals.length),
-            lastLost: lastLost ? fmtDate(lastLost.toISOString().slice(0, 10)) : "—",
-            expectedBusiness: formatLakh(eb),
-            paymentReceivingDate: ref ? fmtDate(fieldValueText(ref[fieldInfo.paymentDate.api])) : "—",
-            ouCode: detailValue(fieldInfo.ouCode, ref, account),
-            subStartDate: detailValue(fieldInfo.subStartDate, ref, account)
-        });
+        var rowA = accountDetailRow(live, account, lastCall, now);
+        ebTotal += rowA.ebValue;
+        rowsA.push(rowA);
     });
 
     rowsA.sort(function(a, b) { return a.sortKey.localeCompare(b.sortKey); });
@@ -3353,6 +4286,127 @@ async function runCardDetail(scope, category) {
 }
 
 
+/* One account row, as shown in the account card popups (Touched, Untouched, ...) */
+function accountDetailRow(live, account, lastCall, now) {
+
+    var newDeals = live.newDealsByAccount[account.id] || [];
+    var fyNewDeals = newDeals.filter(function(d) { return dealFiscalYear(d) === FY_FILTER; });
+    var eb = fyNewDeals.reduce(function(s, d) { return s + dealAmountLakh(d); }, 0);
+    var ref = latestDeal(fyNewDeals.length ? fyNewDeals : newDeals);
+
+    var lostDeals = newDeals.filter(function(d) { return isClosedLostStage(d.Stage); });
+    var lastLost = lostDeals.map(function(d) { return ddParseDate(d[fieldInfo.closingDate.api]); })
+        .filter(Boolean).sort(function(a, b) { return b - a; })[0];
+
+    var status = "Untouched";
+    if (account.lostOnly) {
+        status = "Lost - No Follow-up";
+    } else if (lastCall) {
+        var age = agingOf(lastCall);
+        status = age === "last_30" ? "Touched, last 30 days" : (age === "days_31_60" ? "Touched, 31-60 days" : "Touched, 60+ days");
+    }
+
+    var demoEntry = live.demoQuarters[account.id];
+
+    return {
+        sortKey: account.name.toLowerCase(),
+        ebValue: eb,
+        account: escapeHtml(account.name),
+        focused: account.focused ? "Yes" : "No",
+        focusSet: account.setA && account.setB ? "A + B" : account.setA ? "A (bucket)" : account.setB ? "B (date)" : "—",
+        focusReason: escapeHtml(account.focusReason || ""),
+        demoDate: demoEntry && demoEntry.last ? fmtDate(demoEntry.last.toISOString().slice(0, 10)) : "—",
+        owner: escapeHtml(account.ownerName),
+        gist: escapeHtml(account.gistNames.join(", ") || "—"),
+        bucket: escapeHtml(account.bucket),
+        newDeals: String(newDeals.length),
+        lastCall: lastCall ? fmtDate(lastCall.toISOString().slice(0, 10)) : "—",
+        daysSince: lastCall ? String(Math.floor((now - lastCall) / 86400000)) : "—",
+        status: status,
+        lostDeals: String(lostDeals.length),
+        lastLost: lastLost ? fmtDate(lastLost.toISOString().slice(0, 10)) : "—",
+        expectedBusiness: formatLakh(eb),
+        paymentReceivingDate: ref ? fmtDate(fieldValueText(ref[fieldInfo.paymentDate.api])) : "—",
+        ouCode: detailValue(fieldInfo.ouCode, ref, account),
+        subStartDate: detailValue(fieldInfo.subStartDate, ref, account)
+    };
+}
+
+
+/* Pipeline, Quarter x Plan, Stage, bucket, won/lost ... popups: the same account details as Touched */
+async function accountListDetail(scope, category, result) {
+
+    var live = await loadLiveData();
+    var ownerSet = resolveOwnerScope(scope, live).set;
+    var accounts = result.accountIds.map(function(id) { return live.accountsById[id]; }).filter(Boolean);
+    var calls = await getCallsForOwners(ownerSet);
+    var latest = latestOwnerCalls(accounts, calls);
+    var now = new Date();
+    var extras = result.extras;
+    var rows = [];
+    var ebTotal = 0, viewTotal = 0, dealCount = 0;
+
+    accounts.forEach(function(account) {
+        var row = accountDetailRow(live, account, latest[account.id], now);
+        ebTotal += row.ebValue;
+        if (extras) {
+            var e = extras[account.id] || { amount: 0, deals: [], dates: [] };
+            viewTotal += e.amount;
+            dealCount += e.deals.length;
+            row.viewAmount = formatLakh(e.amount);
+            row.viewDeals = escapeHtml(e.deals.join(", "));
+            row.viewDates = e.dates.join(", ");
+        }
+        rows.push(row);
+    });
+
+    // accounts with deals but no account record in the loaded list
+    result.accountIds.forEach(function(id) {
+        if (live.accountsById[id]) return;
+        var name = (result.namesById && result.namesById[id]) || id;
+        var e = extras && extras[id];
+        rows.push({ sortKey: String(name).toLowerCase(), account: escapeHtml(name), viewAmount: e ? formatLakh(e.amount) : "—",
+                    viewDeals: e ? escapeHtml(e.deals.join(", ")) : "—", viewDates: e ? e.dates.join(", ") : "—" });
+        if (e) { viewTotal += e.amount; dealCount += e.deals.length; }
+    });
+
+    rows.sort(function(a, b) { return a.sortKey.localeCompare(b.sortKey); });
+
+    var showGist = accounts.some(function(a) { return a.gistNames.length; });
+    var cols = [
+        { key: "account", title: "Account", left: true },
+        { key: "owner", title: "Owner", left: true }
+    ];
+    if (showGist) cols.push({ key: "gist", title: "Gist Account Owner", left: true });
+    if (extras) {
+        cols.push({ key: "viewDeals", title: "Deals in this view", left: true, logic: true });
+        cols.push({ key: "viewDates", title: "Expected Order Date", logic: true });
+        cols.push({ key: "viewAmount", title: "Amount in this view", logic: true });
+    }
+    cols = cols.concat([
+        { key: "newDeals", title: "Deal Type New Deals" },
+        { key: "lastCall", title: "Last Call by Owner" },
+        { key: "daysSince", title: "Days Since Call" },
+        { key: "status", title: "Status", left: true },
+        { key: "lostDeals", title: "Closed Lost Deals" },
+        { key: "lastLost", title: "Last Closing Date (lost)" },
+        { key: "bucket", title: "Bucket", left: true },
+        { key: "expectedBusiness", title: "Expected Business (" + FY_SHORT_LABEL + ")" },
+        { key: "paymentReceivingDate", title: "Payment Receiving Date" },
+        { key: "ouCode", title: "OU Code" },
+        { key: "subStartDate", title: "Sub Start Date" }
+    ]);
+
+    var summary = '<div class="modal-summary"><strong>' + accountsLabel(rows.length) + '</strong>' +
+        (extras ? ', ' + dealCount + (dealCount === 1 ? ' deal' : ' deals') + ', amount in this view <strong>' + formatLakh(viewTotal) + '</strong>' : '') +
+        ', Expected Business (' + FY_SHORT_LABEL + ', all Deal Type New deals of these accounts) <strong>' + formatLakh(ebTotal) + '</strong>.' +
+        (extras ? '<br>Highlighted columns are the deals and amount behind the number you clicked.' : '') +
+        ' Last Call by Owner = latest call by the account owner on the account or its deals.' + missingDetailNote() + '</div>';
+
+    return detailTable(cols, rows, summary);
+}
+
+
 function missingDetailNote() {
     var missing = [["paymentDate", "Payment Receiving Date"], ["paymentAmount", "Payment Received Amount"], ["ouCode", "OU Code"], ["subStartDate", "Sub Start Date"]]
         .filter(function(pair) { return !fieldInfo[pair[0]].found; })
@@ -3375,39 +4429,49 @@ function sortNames(names) {
 async function runDrilldown(scope, category) {
 
     var live = await loadLiveData();
-    var ownerSet = ownerSetFromNames(scope.names, live).set;
+    var ownerSet = resolveOwnerScope(scope, live).set;
     var gistSelection = scope.gist || [];
     var selectedQuarter = currentQuarterSelection();
 
     var parts = category.split(":");
     var kind = parts[0];
     var unique = {};
+    var extras = {};   // accId -> { amount, deals } for deal-based popups
+
+    function addExtra(ctx, deal, amount) {
+        var e = extras[ctx.accId] || (extras[ctx.accId] = { amount: 0, deals: [], dates: [] });
+        e.amount += amount;
+        e.deals.push(deal.Deal_Name || "(No name)");
+        e.dates.push(fmtDate(fieldValueText(deal[fieldInfo.expectedOrderDate.api])));
+    }
 
     // ---- Target vs Achievement ----
     if (kind === "team") {
 
         var isOthers = parts[1] === "others";
+        var scopeIndices = teamRowsInScope(scope.names || [], gistSelection, scope.mode).map(function(i) { return i.index; });
         var teamIndex = Number(parts[1]);
         var period = parts[2];
 
         live.deals.forEach(function(deal) {
             var ctx = dealContext(deal, live, ALL_QUARTERS, isOthers ? gistSelection : [], true);
             if (!ctx) return;
-            if (isOthers ? !othersDealMatches(ctx, scope.names) : teamIndexForDeal(ctx) !== teamIndex) return;
+            if (isOthers ? !othersDealMatches(ctx, scope.names || [], scopeIndices, scope.mode)
+                         : teamIndexForDeal(ctx) !== teamIndex) return;
             var isPipelineA = parts[3] === "pipelineA";
             var dealQuarter = isPipelineA ? ctx.dateQuarters.expected : ctx.dateQuarters.actual;
             if (period !== "FY" && dealQuarter !== period) return;
             var ok = isPipelineA
                 ? cardStageMatch(ctx, "current_pipeline_all_products") && ctx.plan.trim().toLowerCase() === "plan a"
                 : cardStageMatch(ctx, "achieved");
-            if (ok) unique[ctx.accId] = ctx.accName;
+            if (ok) { unique[ctx.accId] = ctx.accName; addExtra(ctx, deal, ctx.amount); }
         });
 
-        return sortNames(Object.values(unique));
+        return withAccountIds(unique, extras);
     }
 
     // ---- Deal-based ----
-    var dealKinds = ["qp", "quarter_pipeline", "stage", "won_accounts", "lost_accounts"];
+    var dealKinds = ["qp", "quarter_pipeline", "mp", "month_pipeline", "stage", "won_accounts", "lost_accounts", "all_pipeline", "nodate_pipeline"];
 
     if (CARD_CATEGORIES.indexOf(category) !== -1 || dealKinds.indexOf(kind) !== -1) {
 
@@ -3415,7 +4479,7 @@ async function runDrilldown(scope, category) {
 
         live.deals.forEach(function(deal) {
 
-            var ctx = dealContext(deal, live, selectedQuarter, gistSelection, isCard);
+            var ctx = dealContext(deal, live, selectedQuarter, gistSelection, isCard || kind === "nodate_pipeline");
             if (!ctx) return;
 
             var ok = false;
@@ -3423,7 +4487,11 @@ async function runDrilldown(scope, category) {
             if (isCard) {
                 ok = matchesCardCategory(ctx, category, ownerSet);
             } else if (matchesAccountOwner(ctx, ownerSet)) {
-                if (kind === "won_accounts") {
+                if (kind === "nodate_pipeline") {
+                    ok = !ctx.inWindow && !ctx.excluded && !hasExcludedProduct(ctx) && stageGroupOf(ctx.stage) !== null && isPipelineDeal(ctx);
+                } else if (kind === "all_pipeline") {
+                    ok = chartEligible(ctx) && isPipelineDeal(ctx);
+                } else if (kind === "won_accounts") {
                     ok = !isRemovedStage(ctx.stage) && isClosedWonStage(ctx.stage) && !ctx.excluded;
                 } else if (kind === "lost_accounts") {
                     ok = isClosedLostStage(ctx.stage);
@@ -3432,16 +4500,20 @@ async function runDrilldown(scope, category) {
                         ok = ctx.quarter === decodeURIComponent(parts[1]) && ctx.plan === decodeURIComponent(parts[2]) && countsAsExpected(ctx);
                     } else if (kind === "quarter_pipeline") {
                         ok = ctx.quarter === decodeURIComponent(parts[1]) && isPipelineDeal(ctx);
+                    } else if (kind === "mp") {
+                        ok = ctx.month === decodeURIComponent(parts[1]) && ctx.plan === decodeURIComponent(parts[2]) && countsAsExpected(ctx);
+                    } else if (kind === "month_pipeline") {
+                        ok = ctx.month === decodeURIComponent(parts[1]) && isPipelineDeal(ctx);
                     } else if (kind === "stage") {
                         ok = stageGroupOf(ctx.stage) === decodeURIComponent(parts[1]);
                     }
                 }
             }
 
-            if (ok) unique[ctx.accId] = ctx.accName;
+            if (ok) { unique[ctx.accId] = ctx.accName; addExtra(ctx, deal, isCard ? cardAmount(ctx, category) : ctx.amount); }
         });
 
-        return sortNames(Object.values(unique));
+        return withAccountIds(unique, extras);
     }
 
     // ---- Account-based (Deal Type New accounts) ----
@@ -3476,10 +4548,20 @@ async function runDrilldown(scope, category) {
             else isMatch = !account.lostOnly && age === parts[2];
         }
 
-        if (isMatch) matches.push(account.name);
+        if (isMatch) unique[account.id] = account.name;
     });
 
-    return sortNames(matches);
+    return withAccountIds(unique, null);
+}
+
+
+/* Name list that also carries the account ids, so the popup can show full account details */
+function withAccountIds(unique, extras) {
+    var names = sortNames(Object.values(unique));
+    names.accountIds = Object.keys(unique);
+    names.namesById = unique;
+    names.extras = extras && Object.keys(extras).length ? extras : null;
+    return names;
 }
 
 
